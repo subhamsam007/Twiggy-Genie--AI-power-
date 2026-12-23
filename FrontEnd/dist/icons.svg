@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+  <symbol id="icon-sparkle" viewBox="0 0 24 24" fill="none">
+    <path
+      d="M12 2.5L14.3 9.2L21 11.5L14.3 13.8L12 20.5L9.7 13.8L3 11.5L9.7 9.2L12 2.5Z"
+      fill="currentColor"
+    />
+    <path
+      d="M19 3L19.8 5.2L22 6L19.8 6.8L19 9L18.2 6.8L16 6L18.2 5.2L19 3Z"
+      fill="currentColor"
+      opacity="0.85"
+    />
+  </symbol>
+  <symbol id="icon-carrot" viewBox="0 0 28 28" fill="none">
+    <path
+      d="M19.8 9.2c-1.2-1.2-3.2-1-4.8.4l-7.2 8.7c-.7.9-.6 2.1.2 2.8.7.6 1.8.6 2.6-.1l8.7-7.2c1.4-1.6 1.6-3.6.5-4.6Z"
+      fill="#F97316"
+    />
+    <path
+      d="M19 5.8c-.9.5-1.4 1.6-1.2 2.7m3.8-.3c-.7.8-1.7 1.2-2.8 1m4.6 2c-1 .4-2.1.2-2.9-.7"
+      stroke="#16A34A"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+  </symbol>
+</svg>
