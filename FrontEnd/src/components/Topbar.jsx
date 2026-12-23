@@ -1,0 +1,147 @@
+import { useState } from "react";
+import { Bell, CheckCheck, ChevronDown, MapPin, Menu } from "lucide-react";
+import { CITIES } from "../data/mockData.js";
+import { useApp } from "../context/AppContext.jsx";
+
+export default function Topbar({ onOpenSidebar }) {
+  const {
+    userProfile,
+    selectedCity,
+    setSelectedCity,
+    notifications,
+    markAllNotificationsRead,
+    setActiveTab,
+  } = useApp();
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const firstName = (userProfile?.name || "Subham").trim().split(/\s+/)[0];
+  const initials = firstName.slice(0, 1).toUpperCase();
+  const unreadCount = notifications.filter((n) => n.unread).length;
+
+  return (
+    <header className="flex flex-wrap items-center justify-between gap-4 pb-6 pt-1">
+      <div className="flex items-start gap-3">
+        <button
+          type="button"
+          onClick={onOpenSidebar}
+          aria-label="Open navigation menu"
+          className="mt-1 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#EAEAEA] bg-white text-[#111827] shadow-sm hover:bg-[#FAF9F7] lg:hidden"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+
+        <div>
+          <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-[#111827] sm:text-[28px]">
+            <span aria-hidden="true">👋</span> Welcome back, {firstName}
+          </h1>
+          <p className="mt-0.5 text-[14px] text-[#6B7280]">
+            Your AI assistant is ready to order safely.
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        {/* City Selector Pill */}
+        <label className="relative inline-flex cursor-pointer items-center rounded-xl border border-[#EAEAEA] bg-white px-3 py-2 text-[13.5px] font-medium text-[#111827] shadow-[0_1px_4px_rgba(17,24,39,0.03)] transition-colors hover:border-[#D4D4D4]">
+          <MapPin className="mr-1.5 h-4 w-4 text-[#6B7280]" strokeWidth={2} />
+          <span className="sr-only">Select delivery city</span>
+          <select
+            value={selectedCity}
+            onChange={(e) => setSelectedCity(e.target.value)}
+            className="cursor-pointer appearance-none bg-transparent pr-5 font-medium text-[#111827] focus:outline-none"
+          >
+            {CITIES.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#6B7280]"
+            aria-hidden="true"
+          />
+        </label>
+
+        {/* Notifications Bell */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setNotifOpen((prev) => !prev)}
+            aria-label={`Notifications (${unreadCount} unread)`}
+            aria-expanded={notifOpen}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#EAEAEA] bg-white text-[#374151] shadow-[0_1px_4px_rgba(17,24,39,0.03)] transition-colors hover:bg-[#FAF9F7]"
+          >
+            <Bell className="h-[18px] w-[18px]" strokeWidth={1.9} />
+            {unreadCount > 0 && (
+              <span
+                className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FC8019] ring-2 ring-white"
+                aria-hidden="true"
+              />
+            )}
+          </button>
+
+          {notifOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-30"
+                onClick={() => setNotifOpen(false)}
+                aria-hidden="true"
+              />
+              <div
+                role="dialog"
+                aria-label="Notifications"
+                className="absolute right-0 z-40 mt-2 w-[310px] rounded-2xl border border-[#EAEAEA] bg-white p-3 shadow-xl"
+              >
+                <div className="flex items-center justify-between px-1 pb-2">
+                  <span className="text-[13.5px] font-bold text-[#111827]">Notifications</span>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllNotificationsRead}
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#FC8019] hover:underline"
+                    >
+                      <CheckCheck className="h-3.5 w-3.5" />
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+                <ul className="space-y-1.5">
+                  {notifications.length === 0 ? (
+                    <li className="rounded-xl bg-[#FAF9F7] px-3 py-4 text-center text-[12.5px] text-[#6B7280]">
+                      No notifications yet.
+                    </li>
+                  ) : (
+                    notifications.map((item) => (
+                      <li
+                        key={item.id}
+                        className={`rounded-xl px-3 py-2.5 text-[12.5px] ${
+                          item.unread ? "bg-[#FFF7ED]" : "bg-[#FAF9F7]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#111827]">{item.title}</span>
+                          <span className="shrink-0 text-[11px] text-[#6B7280]">{item.time}</span>
+                        </div>
+                        <p className="mt-0.5 text-[#6B7280]">{item.detail}</p>
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Profile Avatar */}
+        <button
+          type="button"
+          onClick={() => setActiveTab("settings")}
+          aria-label="Open profile settings"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#1F2937] to-[#374151] text-[14px] font-bold text-white ring-2 ring-white shadow-sm transition-transform hover:scale-[1.03]"
+        >
+          {initials}
+        </button>
+      </div>
+    </header>
+  );
+}

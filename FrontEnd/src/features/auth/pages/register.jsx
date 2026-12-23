@@ -8,11 +8,8 @@ const CITIES = [
   "Mumbai",
   "Delhi",
   "Hyderabad",
-  "Pune",
-  "Kolkata",
   "Chennai",
-  "Ahmedabad",
-  "Jaipur",
+  "Pune",
 ];
 
 const DIET_OPTIONS = [

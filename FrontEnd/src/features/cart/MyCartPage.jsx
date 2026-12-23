@@ -1,0 +1,333 @@
+import { useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import DishThumbnail from "../../components/DishThumbnail.jsx";
+import { cuisineToThumb, DIET_META } from "../../data/mockData.js";
+import { useApp } from "../../context/AppContext.jsx";
+
+export default function MyCartPage() {
+  const {
+    userProfile,
+    cartItems,
+    cartCount,
+    guardrails,
+    updateCartQuantity,
+    removeFromCart,
+    placeOrder,
+    setActiveTab,
+  } = useApp();
+
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [confirmationId, setConfirmationId] = useState("");
+  const [placing, setPlacing] = useState(false);
+  const [placedOrder, setPlacedOrder] = useState(null);
+
+  const deliveryFee = guardrails.subtotal === 0 || guardrails.subtotal >= 299 ? 0 : 25;
+  const gst = Math.round(guardrails.subtotal * 0.05);
+  const grandTotal = guardrails.subtotal + deliveryFee + gst;
+  const dietLabel = (DIET_META[userProfile.diet] ?? DIET_META.veg).label;
+
+  const openPreview = () => {
+    setConfirmationId(`CNF-${Math.floor(10000 + Math.random() * 90000)}`);
+    setPreviewOpen(true);
+  };
+
+  const confirmOrder = async () => {
+    setPlacing(true);
+    try {
+      const order = await placeOrder({ confirmationId });
+      setPreviewOpen(false);
+      setPlacedOrder(order);
+    } finally {
+      setPlacing(false);
+    }
+  };
+
+  if (placedOrder) {
+    return (
+      <section className="twiggy-card mx-auto max-w-[560px] p-8 text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-[#16A34A]">
+          <CheckCircle2 className="h-8 w-8" />
+        </span>
+        <h2 className="mt-4 text-[22px] font-extrabold text-[#111827]">Order Placed Safely!</h2>
+        <p className="mt-1.5 text-[14px] text-[#6B7280]">
+          <strong>{placedOrder.orderId}</strong> from {placedOrder.restaurantName} · ₹
+          {placedOrder.total}
+        </p>
+        <p className="mt-1 text-[13px] font-medium text-[#16A34A]">
+          Estimated arrival: ~{placedOrder.etaMins} mins
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setPlacedOrder(null);
+              setActiveTab("dashboard");
+            }}
+            className="rounded-xl bg-[#FC8019] px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-[#EA6F0A]"
+          >
+            Track Live Order
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPlacedOrder(null);
+              setActiveTab("menus");
+            }}
+            className="rounded-xl border border-[#E5E7EB] bg-white px-5 py-2.5 text-[14px] font-semibold text-[#374151] hover:bg-[#FAF9F7]"
+          >
+            Explore Menus
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (cartItems.length === 0) {
+    return (
+      <section className="twiggy-card mx-auto max-w-[540px] p-10 text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FFF3E8] text-[#FC8019]">
+          <ShoppingBag className="h-7 w-7" />
+        </span>
+        <h2 className="mt-4 text-[20px] font-bold text-[#111827]">Your cart is empty</h2>
+        <p className="mt-1.5 text-[14px] text-[#6B7280]">
+          No items added yet. Browse the real restaurant catalog or ask Twiggy Genie AI.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveTab("menus")}
+            className="rounded-xl bg-[#FC8019] px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-[#EA6F0A]"
+          >
+            Explore Menus
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("chat")}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#F8B884] bg-white px-5 py-2.5 text-[14px] font-semibold text-[#C2410C] hover:bg-[#FFF3E8]"
+          >
+            <Sparkles className="h-4 w-4" />
+            Ask Genie
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Guardrail Verification Banner */}
+      <section
+        className={`rounded-2xl border p-4 ${
+          guardrails.allClear
+            ? "border-emerald-200 bg-emerald-50/75"
+            : "border-amber-200 bg-amber-50/85"
+        }`}
+        aria-label="Safety guardrail verification"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            {guardrails.allClear ? (
+              <ShieldCheck className="h-5 w-5 text-[#16A34A]" />
+            ) : (
+              <AlertTriangle className="h-5 w-5 text-amber-600" />
+            )}
+            <span className="text-[14px] font-bold text-[#111827]">
+              {guardrails.allClear
+                ? "All safety guardrails passed"
+                : "Attention: Review guardrail alerts before placing order"}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-2 text-[12px] font-semibold">
+            <span
+              className={`rounded-full px-3 py-1 ${
+                guardrails.dietSafe
+                  ? "border border-emerald-200 bg-white text-[#16A34A]"
+                  : "bg-rose-100 text-rose-700"
+              }`}
+            >
+              {guardrails.dietSafe ? `Diet Verified (${dietLabel})` : "Diet Conflict"}
+            </span>
+
+            <span
+              className={`rounded-full px-3 py-1 ${
+                guardrails.allergenSafe
+                  ? "border border-emerald-200 bg-white text-[#16A34A]"
+                  : "bg-rose-100 text-rose-700"
+              }`}
+            >
+              {guardrails.allergenSafe
+                ? "Allergen-Free"
+                : `Blocked Allergen (${guardrails.flaggedAllergens.length})`}
+            </span>
+
+            <span
+              className={`rounded-full px-3 py-1 ${
+                guardrails.withinBudget
+                  ? "border border-emerald-200 bg-white text-[#16A34A]"
+                  : "bg-amber-100 text-amber-800"
+              }`}
+            >
+              {guardrails.withinBudget
+                ? `Within ₹${guardrails.budgetLimit} Budget`
+                : `₹${guardrails.overBy} over ₹${guardrails.budgetLimit}`}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        {/* Itemized Cart */}
+        <section className="twiggy-card p-5">
+          <div className="flex items-center justify-between border-b border-[#EAEAEA] pb-3.5">
+            <h2 className="text-[17px] font-bold text-[#111827]">
+              My Cart ({cartCount} {cartCount === 1 ? "Item" : "Items"})
+            </h2>
+            <span className="text-[13px] font-medium text-[#6B7280]">
+              {cartItems[0]?.restaurantName}
+            </span>
+          </div>
+
+          <ul className="divide-y divide-[#F1F1F1]">
+            {cartItems.map((item) => (
+              <li
+                key={item.dishId}
+                className="flex flex-wrap items-center justify-between gap-4 py-4 sm:flex-nowrap"
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <DishThumbnail type={cuisineToThumb(item.cuisine)} />
+                  <div className="min-w-0">
+                    <p className="truncate text-[14.5px] font-bold text-[#111827]">
+                      {item.name}
+                    </p>
+                    <p className="text-[12.5px] text-[#6B7280]">
+                      {item.restaurantName} · {item.dishId} · ₹{item.price} each
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-4">
+                  <div className="inline-flex items-center rounded-lg border border-[#EAEAEA] bg-[#FAF9F7]">
+                    <button
+                      type="button"
+                      onClick={() => updateCartQuantity(item.dishId, -1)}
+                      aria-label={`Decrease quantity of ${item.name}`}
+                      className="p-2 text-[#4B5563] hover:text-[#111827]"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="min-w-[26px] text-center text-[13.5px] font-bold text-[#111827]">
+                      {item.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateCartQuantity(item.dishId, 1)}
+                      aria-label={`Increase quantity of ${item.name}`}
+                      className="p-2 text-[#4B5563] hover:text-[#111827]"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <span className="min-w-[54px] text-right text-[14.5px] font-bold text-[#111827]">
+                    ₹{item.price * item.quantity}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => removeFromCart(item.dishId)}
+                    aria-label={`Remove ${item.name}`}
+                    className="rounded-lg p-1.5 text-[#9CA3AF] hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Bill Summary */}
+        <section className="twiggy-card flex h-fit flex-col p-5">
+          <h3 className="text-[16px] font-bold text-[#111827]">Bill Summary</h3>
+
+          <dl className="mt-4 space-y-2.5 text-[14px]">
+            <div className="flex justify-between text-[#4B5563]">
+              <dt>Item Total</dt>
+              <dd className="font-medium text-[#111827]">₹{guardrails.subtotal}</dd>
+            </div>
+            <div className="flex justify-between text-[#4B5563]">
+              <dt>Delivery Fee</dt>
+              <dd className="font-medium text-[#111827]">
+                {deliveryFee === 0 ? (
+                  <span className="font-semibold text-[#16A34A]">FREE</span>
+                ) : (
+                  `₹${deliveryFee}`
+                )}
+              </dd>
+            </div>
+            <div className="flex justify-between text-[#4B5563]">
+              <dt>Taxes &amp; GST (5%)</dt>
+              <dd className="font-medium text-[#111827]">₹{gst}</dd>
+            </div>
+            <div className="flex justify-between border-t border-[#EAEAEA] pt-3 text-[16px] font-extrabold text-[#111827]">
+              <dt>To Pay</dt>
+              <dd>₹{grandTotal}</dd>
+            </div>
+          </dl>
+
+          <p className="mt-3 rounded-xl bg-[#FAF9F7] p-3 text-[12.5px] text-[#6B7280]">
+            Delivering to <strong className="text-[#111827]">{userProfile.address}</strong>
+          </p>
+
+          {!previewOpen ? (
+            <button
+              type="button"
+              onClick={openPreview}
+              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#FC8019] text-[14.5px] font-semibold text-white shadow-[0_8px_18px_rgba(252,128,25,0.28)] hover:bg-[#EA6F0A]"
+            >
+              <Sparkles className="h-4 w-4" />
+              Preview &amp; Place Order
+            </button>
+          ) : (
+            <div className="mt-4 rounded-2xl border border-[#F8C496] bg-[#FFF9F4] p-4">
+              <p className="text-[12px] font-bold uppercase tracking-wide text-[#C2410C]">
+                Confirmation Preview · {confirmationId}
+              </p>
+              <p className="mt-1 text-[13px] text-[#374151]">
+                Confirm placing {cartCount} item(s) for <strong>₹{grandTotal}</strong>.
+              </p>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  disabled={placing}
+                  onClick={confirmOrder}
+                  className="flex-1 rounded-xl bg-[#FC8019] py-2 text-[13px] font-semibold text-white hover:bg-[#EA6F0A] disabled:opacity-60"
+                >
+                  {placing ? "Placing..." : "Confirm Order"}
+                </button>
+                <button
+                  type="button"
+                  disabled={placing}
+                  onClick={() => setPreviewOpen(false)}
+                  className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6]"
+                >
+                  Back
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -1,33 +1,114 @@
+import { useState } from "react";
+import { AlertCircle, CheckCircle2, ClipboardList, Info, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../auth/components/hooks/useauth.js";
+import DishThumbnail from "../../../components/DishThumbnail.jsx";
+import Sidebar from "../../../components/Sidebar.jsx";
+import Topbar from "../../../components/Topbar.jsx";
+import { AppProvider, useApp } from "../../../context/AppContext.jsx";
+import {
+  ALLERGEN_CHOICES,
+  cuisineToThumb,
+  DIET_META,
+  normalizeAllergen,
+} from "../../../data/mockData.js";
+import MyCartPage from "../../cart/MyCartPage.jsx";
+import GenieChatPage from "../../chat/GenieChatPage.jsx";
+import DashboardPage from "../../dashboard/DashboardPage.jsx";
+import ExploreMenusPage from "../../menus/ExploreMenusPage.jsx";
 
-function CarrotIcon() {
+function OrdersView() {
+  const { recentOrders, liveOrder, reorderRecent, setActiveTab } = useApp();
+
+  if (!liveOrder && recentOrders.length === 0) {
+    return (
+      <section className="twiggy-card mx-auto max-w-[540px] p-10 text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FFF3E8] text-[#FC8019]">
+          <ClipboardList className="h-7 w-7" />
+        </span>
+        <h2 className="mt-4 text-[20px] font-bold text-[#111827]">No orders yet</h2>
+        <p className="mt-1.5 text-[14px] text-[#6B7280]">
+          Orders you place from My Cart or Genie Chat will appear here.
+        </p>
+        <button
+          type="button"
+          onClick={() => setActiveTab("menus")}
+          className="mt-6 rounded-xl bg-[#FC8019] px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-[#EA6F0A]"
+        >
+          Explore Menus
+        </button>
+      </section>
+    );
+  }
+
   return (
-    <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-      <path
-        d="M19.8 9.2c-1.2-1.2-3.2-1-4.8.4l-7.2 8.7c-.7.9-.6 2.1.2 2.8.7.6 1.8.6 2.6-.1l8.7-7.2c1.4-1.6 1.6-3.6.5-4.6Z"
-        fill="#F97316"
-      />
-      <path
-        d="M19 5.8c-.9.5-1.4 1.6-1.2 2.7m3.8-.3c-.7.8-1.7 1.2-2.8 1m4.6 2c-1 .4-2.1.2-2.9-.7"
-        stroke="#16A34A"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
+    <div className="space-y-5">
+      {liveOrder && (
+        <section className="twiggy-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-[11.5px] font-bold uppercase tracking-wide text-[#FC8019]">
+                Active Order
+              </span>
+              <h2 className="text-[17px] font-bold text-[#111827]">
+                {liveOrder.orderId} · {liveOrder.restaurantName}
+              </h2>
+              <p className="text-[13px] text-[#6B7280]">{liveOrder.statusMessage}</p>
+            </div>
+            <span className="rounded-lg bg-[#FFF3E8] px-3 py-1 text-[13px] font-bold text-[#C2410C]">
+              ETA: ~{liveOrder.etaMins} mins
+            </span>
+          </div>
+        </section>
+      )}
+
+      <section className="twiggy-card p-5">
+        <h2 className="text-[17px] font-bold text-[#111827]">Order History</h2>
+        <ul className="mt-3 divide-y divide-[#F1F1F1]">
+          {recentOrders.map((order) => (
+            <li key={order.orderId} className="flex flex-wrap items-center justify-between gap-4 py-3.5">
+              <div className="flex items-center gap-3.5">
+                <DishThumbnail type={cuisineToThumb(order.cuisine)} />
+                <div>
+                  <p className="text-[14.5px] font-bold text-[#111827]">{order.restaurantName}</p>
+                  <p className="text-[13px] text-[#6B7280]">
+                    {order.orderId} · {order.itemSummary}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className="rounded-full bg-[#FFF3E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#C2410C]">
+                  {order.status}
+                </span>
+                <span className="text-[14px] font-bold text-[#111827]">₹{order.total}</span>
+                <button
+                  type="button"
+                  onClick={() => reorderRecent(order)}
+                  className="rounded-lg border border-[#F8B884] px-3.5 py-1.5 text-[13px] font-semibold text-[#C2410C] hover:bg-[#FFF3E8]"
+                >
+                  Reorder
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
 
-const DIET_LABELS = {
-  veg: "Veg",
-  jain: "Jain",
-  eggetarian: "Eggetarian",
-  nonveg: "Non-Veg",
-};
-
-export default function Home() {
-  const { user, authActionLoading, handleLogout } = useAuth();
+function SettingsView() {
+  const { userProfile, updateProfile, handleLogout } = useApp();
   const navigate = useNavigate();
+
+  const normalizedUserAllergens = (userProfile.allergens ?? []).map(normalizeAllergen);
+
+  const toggleAllergen = (value) => {
+    const exists = normalizedUserAllergens.includes(value);
+    const next = exists
+      ? normalizedUserAllergens.filter((a) => a !== value)
+      : [...normalizedUserAllergens, value];
+    updateProfile({ allergens: next });
+  };
 
   const onLogout = async () => {
     await handleLogout();
@@ -35,59 +116,155 @@ export default function Home() {
   };
 
   return (
-    <div className="home-shell">
-      <header className="home-header">
-        <span className="home-brand">
-          <CarrotIcon />
-          <span>Twiggy</span>
-        </span>
+    <section className="twiggy-card max-w-[680px] space-y-6 p-6">
+      <div>
+        <h2 className="text-[18px] font-bold text-[#111827]">Profile &amp; Safety Settings</h2>
+        <p className="mt-0.5 text-[13.5px] text-[#6B7280]">
+          Changes save directly to your MongoDB account and update guardrails immediately.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label className="text-[12.5px] font-semibold text-[#374151]">Name</label>
+          <p className="mt-1 rounded-xl border border-[#EAEAEA] bg-[#FAF9F7] px-3.5 py-2.5 text-[14px] font-medium text-[#111827]">
+            {userProfile.name}
+          </p>
+        </div>
+        <div>
+          <label className="text-[12.5px] font-semibold text-[#374151]">Email</label>
+          <p className="mt-1 rounded-xl border border-[#EAEAEA] bg-[#FAF9F7] px-3.5 py-2.5 text-[14px] font-medium text-[#111827]">
+            {userProfile.email}
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <span className="text-[12.5px] font-semibold text-[#374151]">Diet Enforcement</span>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {["veg", "jain", "eggetarian", "nonveg"].map((key) => {
+            const meta = DIET_META[key];
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => updateProfile({ diet: key })}
+                className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                  userProfile.diet === key
+                    ? "border-[#16A34A] bg-[#16A34A] text-white"
+                    : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#FAF9F7]"
+                }`}
+              >
+                {meta.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <span className="text-[12.5px] font-semibold text-[#374151]">Blocked Allergens</span>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {ALLERGEN_CHOICES.map((a) => {
+            const active = normalizedUserAllergens.includes(a.value);
+            return (
+              <button
+                key={a.value}
+                type="button"
+                onClick={() => toggleAllergen(a.value)}
+                className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                  active
+                    ? "border-[#FC8019] bg-[#FFF3E8] font-semibold text-[#C2410C]"
+                    : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#FAF9F7]"
+                }`}
+              >
+                {active ? `No ${a.label}` : a.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="settings-budget" className="text-[12.5px] font-semibold text-[#374151]">
+          Default Budget Per Order (₹)
+        </label>
+        <input
+          id="settings-budget"
+          type="number"
+          min="1"
+          defaultValue={userProfile.budget}
+          onBlur={(e) => {
+            const val = Number(e.target.value);
+            if (Number.isFinite(val) && val > 0 && val !== userProfile.budget) {
+              updateProfile({ budget: val });
+            }
+          }}
+          className="mt-1.5 h-11 w-48 rounded-xl border border-[#EAEAEA] bg-white px-3.5 text-[14px] font-semibold text-[#111827] focus:border-[#FC8019] focus:outline-none focus:ring-2 focus:ring-[#FC8019]/15"
+        />
+      </div>
+
+      <div className="border-t border-[#EAEAEA] pt-4">
         <button
           type="button"
-          className="home-logout-btn"
           onClick={onLogout}
-          disabled={authActionLoading}
+          className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-[13.5px] font-semibold text-rose-700 hover:bg-rose-100"
         >
-          {authActionLoading ? "Logging out..." : "Log out"}
+          <LogOut className="h-4 w-4" />
+          Log out of Twiggy
         </button>
-      </header>
+      </div>
+    </section>
+  );
+}
 
-      <main className="home-content">
-        <section className="home-card">
-          <h1>Welcome, {user?.name || "there"}</h1>
-          <p>Your Twiggy Genie AI diet profile is active and ready for safe ordering.</p>
+function DashboardShell() {
+  const { activeTab, toast } = useApp();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-          <div className="home-profile-grid">
-            <div className="home-profile-item">
-              <span className="home-profile-label">Email</span>
-              <span className="home-profile-value">{user?.email}</span>
-            </div>
-            <div className="home-profile-item">
-              <span className="home-profile-label">City</span>
-              <span className="home-profile-value">{user?.city}</span>
-            </div>
-            <div className="home-profile-item">
-              <span className="home-profile-label">Diet Preference</span>
-              <span className="home-profile-value">
-                {DIET_LABELS[user?.diet] ?? user?.diet}
-              </span>
-            </div>
-            <div className="home-profile-item">
-              <span className="home-profile-label">Default Budget</span>
-              <span className="home-profile-value">₹{user?.budget}</span>
-            </div>
-            <div className="home-profile-item">
-              <span className="home-profile-label">Allergens</span>
-              <span className="home-profile-value">
-                {user?.allergens?.length > 0 ? user.allergens.join(", ") : "None"}
-              </span>
-            </div>
-            <div className="home-profile-item">
-              <span className="home-profile-label">Delivery Address</span>
-              <span className="home-profile-value">{user?.address}</span>
-            </div>
-          </div>
-        </section>
-      </main>
+  return (
+    <div className="flex min-h-screen bg-[#FAF9F7] text-[#111827]">
+      <Sidebar mobileOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-5 sm:px-6 lg:px-8">
+          <Topbar onOpenSidebar={() => setSidebarOpen(true)} />
+
+          <main>
+            {activeTab === "dashboard" && <DashboardPage />}
+            {activeTab === "menus" && <ExploreMenusPage />}
+            {activeTab === "chat" && <GenieChatPage />}
+            {activeTab === "cart" && <MyCartPage />}
+            {activeTab === "orders" && <OrdersView />}
+            {activeTab === "settings" && <SettingsView />}
+          </main>
+        </div>
+      </div>
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-[#EAEAEA] bg-[#111827] px-4 py-2.5 text-[13px] font-medium text-white shadow-xl"
+        >
+          {toast.tone === "error" ? (
+            <AlertCircle className="h-4 w-4 text-rose-400" />
+          ) : toast.tone === "info" ? (
+            <Info className="h-4 w-4 text-[#FC8019]" />
+          ) : (
+            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          )}
+          <span>{toast.message}</span>
+        </div>
+      )}
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <AppProvider>
+      <DashboardShell />
+    </AppProvider>
   );
 }
