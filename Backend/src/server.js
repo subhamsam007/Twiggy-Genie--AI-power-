@@ -1,10 +1,16 @@
 import app from "./app.js";
 import { connectDB, disconnectDB } from "./config/db.js";
 import { env } from "./config/env.js";
+import { ans } from "./services/ai/ai.service.js"
+
+
+
+
+
 
 async function startServer() {
+  await ans()
   await connectDB();
-
   const server = app.listen(env.port, () => {
     console.log(`Server listening on http://localhost:${env.port}`);
   });

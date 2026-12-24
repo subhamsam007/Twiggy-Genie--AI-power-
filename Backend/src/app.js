@@ -4,11 +4,14 @@ import express from "express";
 import routes from "./routes/index.js";
 import { errorHandler, notFound } from "./middlewares/error.middleware.js";
 
+
 const app = express();
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
+
+
 
 app.use("/", routes);
 
