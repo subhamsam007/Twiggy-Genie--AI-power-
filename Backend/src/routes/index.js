@@ -5,6 +5,7 @@ import catalogRoutes from "./catalog.routes.js";
 import healthRoutes from "./health.routes.js";
 import orderRoutes from "./order.routes.js";
 import userRoutes from "./user.routes.js";
+import chatRoutes from "./chat.routes.js";
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use("/api/users", userRoutes);
 router.use("/api/cart", cartRoutes);
 router.use("/api/orders", orderRoutes);
 router.use("/api", catalogRoutes);
+router.use("/api/chat", chatRoutes);
 
 export default router;

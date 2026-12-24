@@ -1,13 +1,94 @@
 import crypto from "node:crypto";
-import { dishById, estimateEtaMins, restaurantById } from "../data/catalog.js";
+import { dishById, restaurantById } from "../data/catalog.js";
 import { Cart } from "../models/Cart.js";
 import { Order } from "../models/Order.js";
 import { User } from "../models/User.js";
 
+// 5-minute (300s) live demo delivery schedule driven by order.createdAt
+const DEMO_ORDER_DURATION_MINS = 5;
+
+function getOrderStage(order, nowMs = Date.now()) {
+  const createdMs = new Date(order.createdAt).getTime();
+  const totalSec = Math.max(60, (Number(order.etaMins) || DEMO_ORDER_DURATION_MINS) * 60);
+  const elapsedSec = Math.max(0, (nowMs - createdMs) / 1000);
+  const ratio = Math.min(1, elapsedSec / totalSec);
+  const remainingSec = Math.max(0, Math.ceil(totalSec - elapsedSec));
+
+  if (ratio >= 1) {
+    return {
+      status: "DELIVERED",
+      statusMessage: "Delivered! Enjoy your meal",
+      remainingSeconds: 0,
+    };
+  }
+  if (ratio >= 0.7) {
+    return {
+      status: "OUT FOR DELIVERY",
+      statusMessage: "Delivery partner is on the way",
+      remainingSeconds: remainingSec,
+    };
+  }
+  if (ratio >= 0.25) {
+    return {
+      status: "PREPARING",
+      statusMessage: `Chef is preparing your ${order.itemSummary}`,
+      remainingSeconds: remainingSec,
+    };
+  }
+  if (ratio >= 0.1) {
+    return {
+      status: "ACCEPTED",
+      statusMessage: `${order.restaurantName} accepted your order`,
+      remainingSeconds: remainingSec,
+    };
+  }
+  return {
+    status: "PLACED",
+    statusMessage: `Order sent to ${order.restaurantName}`,
+    remainingSeconds: remainingSec,
+  };
+}
+
 export async function listOrders(req, res, next) {
   try {
     const orders = await Order.find({ userId: req.user.sub }).sort({ createdAt: -1 }).lean();
-    return res.status(200).json({ orders });
+    const nowMs = Date.now();
+    const updates = [];
+
+    const syncedOrders = orders.map((order) => {
+      if (order.status === "DELIVERED") {
+        return { ...order, remainingSeconds: 0 };
+      }
+      const nextStage = getOrderStage(order, nowMs);
+      if (
+        nextStage.status !== order.status ||
+        nextStage.statusMessage !== order.statusMessage
+      ) {
+        updates.push(
+          Order.updateOne(
+            { _id: order._id },
+            {
+              $set: {
+                status: nextStage.status,
+                statusMessage: nextStage.statusMessage,
+              },
+            }
+          )
+        );
+      }
+      return {
+        ...order,
+        status: nextStage.status,
+        statusMessage: nextStage.statusMessage,
+        remainingSeconds: nextStage.remainingSeconds,
+      };
+    });
+
+    if (updates.length > 0) {
+      await Promise.all(updates);
+    }
+
+    return res.status(200).json({ orders: syncedOrders });
   } catch (err) {
     return next(err);
   }
@@ -80,8 +161,7 @@ export async function placeOrder(req, res, next) {
     const deliveryFee = subtotal >= 299 ? 0 : 25;
     const gst = Math.round(subtotal * 0.05);
     const total = subtotal + deliveryFee + gst;
-    const maxPrep = Math.max(...sourceItems.map((i) => i.prepMinutes ?? 15));
-    const etaMins = estimateEtaMins(maxPrep);
+    const etaMins = DEMO_ORDER_DURATION_MINS;
     const uniqueSuffix = crypto.randomInt(10000, 99999);
     const orderId =
       typeof confirmationId === "string" && confirmationId.trim()

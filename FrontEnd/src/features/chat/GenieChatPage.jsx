@@ -9,9 +9,9 @@ import {
   Trash2,
 } from "lucide-react";
 import ToolCallBadge from "../../components/ToolCallBadge.jsx";
-import { DIET_META, normalizeAllergen } from "../../data/mockData.js";
 import { useApp } from "../../context/AppContext.jsx";
-import { fetchDishes } from "../../services/api.js";
+import { sendChatMessageApi } from "../../services/api.js";
+
 
 function renderBoldText(text) {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
@@ -167,97 +167,21 @@ export default function GenieChatPage() {
       ]);
 
       try {
-        const lower = prompt.toLowerCase();
-        const wantsSpicy = lower.includes("spicy");
-        const wantsJain = lower.includes("jain");
-        const budgetMatch = lower.match(/(?:under|below|max|₹)\s*(\d{2,4})/);
-        const maxPrice = budgetMatch ? Number(budgetMatch[1]) : Number(userProfile.budget) || 500;
-        const blockedAllergens = (userProfile.allergens ?? [])
-          .map(normalizeAllergen)
-          .filter(Boolean);
-        const queryDiet = wantsJain
-          ? "jain"
-          : userProfile.diet === "veg"
-            ? "veg"
-            : userProfile.diet === "jain"
-              ? "jain"
-              : "";
+        // Send recent chat history so Gemini remembers previous turns
+        const history = chatMessages
+          .slice(-8)
+          .filter((m) => m.content && m.content.trim())
+          .map((m) => ({
+            role: m.role === "assistant" ? "assistant" : "user",
+            text: m.content,
+          }));
 
-        const data = await fetchDishes({
-          city: userProfile.city,
-          diet: queryDiet,
-          spice: wantsSpicy ? "spicy" : "",
-          max_price: maxPrice,
-          exclude_allergens: blockedAllergens.join(","),
-          open_only: "true",
-          q: lower.includes("paneer") ? "paneer" : lower.includes("dosa") ? "dosa" : lower.includes("biryani") ? "biryani" : "",
-          limit: 5,
-        });
-
-        const chosen = data.dishes?.[0] ?? null;
-        const dietLabel = (DIET_META[userProfile.diet] ?? DIET_META.veg).label;
-
-        const toolCalls = [
-          {
-            id: `tc-search-${Date.now()}`,
-            name: "search_dishes",
-            durationMs: 92,
-            args: {
-              city: userProfile.city,
-              diet: queryDiet || "all",
-              max_price: maxPrice,
-              exclude_allergens: blockedAllergens,
-              open_only: true,
-            },
-            result: { total_matches: data.total, returned: data.dishes?.length ?? 0 },
-          },
-        ];
-
-        if (!chosen) {
-          setChatMessages((prev) =>
-            prev.map((m) =>
-              m.id === assistantId
-                ? {
-                    ...m,
-                    content: `I searched all open restaurants in **${userProfile.city}** under **₹${maxPrice}** with your **${dietLabel}** & allergen guardrails, and found no exact match. Try increasing your budget or relaxing a filter.`,
-                    toolCalls,
-                  }
-                : m
-            )
-          );
-          setIsStreaming(false);
-          return;
-        }
-
-        const confirmationId = `CNF-${Math.floor(1000 + Math.random() * 9000)}`;
-        toolCalls.push({
-          id: `tc-preview-${Date.now()}`,
-          name: "preview_order",
-          durationMs: 64,
-          args: {
-            restaurant_id: chosen.restaurant_id,
-            dish_id: chosen.id,
-            confirmation_id: confirmationId,
-          },
-          result: {
-            diet_verified: true,
-            allergen_safe: true,
-            item_price_inr: chosen.price,
-            eta_mins: chosen.etaMins,
-          },
-        });
-
-        const fullText = `I found **${chosen.name}** (\`${chosen.id}\`) at **${chosen.restaurantName}** in **${userProfile.city}** — **₹${chosen.price}**, rating **${chosen.rating}**, ETA **~${chosen.etaMins} mins**. I have **not** added it to your cart yet. Click **Yes, place order** to confirm or **Add to Cart** if you'd like to keep browsing.`;
-
-        const preview = {
-          confirmationId,
-          restaurantName: chosen.restaurantName,
-          dish: chosen,
-          items: [{ ...chosen, quantity: 1 }],
-          total: chosen.price,
-          etaMins: chosen.etaMins,
-          status: "pending",
-        };
+        const data = await sendChatMessageApi(prompt, history);
+        const fullText = data?.reply || "Sorry, I could not generate a reply.";
+        const toolCalls = Array.isArray(data?.toolCalls) ? data.toolCalls : [];
+        const suggestedDishes = Array.isArray(data?.suggestedDishes)
+          ? data.suggestedDishes.slice(0, 4)
+          : [];
 
         const words = fullText.split(" ");
         let cursor = 0;
@@ -271,11 +195,11 @@ export default function GenieChatPage() {
             prev.map((m) =>
               m.id === assistantId
                 ? {
-                    ...m,
-                    content: partial,
-                    toolCalls,
-                    orderPreview: done ? preview : null,
-                  }
+                  ...m,
+                  content: partial,
+                  toolCalls,
+                  suggestedDishes: done ? suggestedDishes : [],
+                }
                 : m
             )
           );
@@ -285,20 +209,53 @@ export default function GenieChatPage() {
             streamTimerRef.current = null;
             setIsStreaming(false);
           }
-        }, 50);
+        }, 40);
       } catch (err) {
         setChatMessages((prev) =>
           prev.map((m) =>
             m.id === assistantId
-              ? { ...m, content: `Search failed: ${err.message}` }
+              ? { ...m, content: `AI error: ${err.message}` }
               : m
           )
         );
         setIsStreaming(false);
       }
     },
-    [isStreaming, chatMessages, userProfile, setChatMessages, confirmPreviewOrder]
+    [isStreaming, chatMessages, setChatMessages, confirmPreviewOrder]
   );
+
+  const openPreviewForDish = (dish) => {
+    const confirmationId = `CNF-${Math.floor(1000 + Math.random() * 9000)}`;
+    const normalizedDish = {
+      id: dish.id,
+      name: dish.name,
+      restaurant_id: dish.restaurant_id,
+      restaurantName: dish.restaurant_name ?? dish.restaurantName,
+      price: dish.price,
+      etaMins: dish.eta_mins ?? dish.etaMins ?? 25,
+    };
+
+    setChatMessages((prev) => [
+      ...prev,
+      {
+        id: `msg-preview-${Date.now()}`,
+        role: "assistant",
+        content: `Ready to order **${normalizedDish.name}** from **${normalizedDish.restaurantName}**? Confirm below:`,
+        timestamp: "Now",
+        toolCalls: [],
+        suggestedDishes: [],
+        orderPreview: {
+          confirmationId,
+          restaurantName: normalizedDish.restaurantName,
+          dish: normalizedDish,
+          items: [{ ...normalizedDish, quantity: 1 }],
+          total: normalizedDish.price,
+          etaMins: normalizedDish.etaMins,
+          status: "pending",
+        },
+      },
+    ]);
+  };
 
   useEffect(() => {
     if (pendingPrompt && !isStreaming) {
@@ -320,7 +277,7 @@ export default function GenieChatPage() {
             <div>
               <h2 className="text-[15.5px] font-bold text-[#111827]">Twiggy Genie AI</h2>
               <p className="text-[12px] font-medium text-[#16A34A]">
-                Real Catalog Active · {userProfile.city}
+                Gemini AI Active · {userProfile.city}
               </p>
             </div>
           </div>
@@ -340,13 +297,12 @@ export default function GenieChatPage() {
                 className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-[13.5px] leading-relaxed ${
-                    isUser
-                      ? "bg-[#FC8019] text-white shadow-sm"
-                      : "border border-[#EAEAEA] bg-[#FCFCFB] text-[#374151]"
-                  }`}
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-[13.5px] leading-relaxed ${isUser
+                    ? "bg-[#FC8019] text-white shadow-sm"
+                    : "border border-[#EAEAEA] bg-[#FCFCFB] text-[#374151]"
+                    }`}
                 >
-                  {isUser ? msg.content : renderBoldText(msg.content || "Searching real catalog...")}
+                  {isUser ? msg.content : renderBoldText(msg.content || "Thinking with Gemini AI...")}
                 </div>
 
                 {!isUser && msg.toolCalls?.length > 0 && (
@@ -354,6 +310,64 @@ export default function GenieChatPage() {
                     {msg.toolCalls.map((tool) => (
                       <ToolCallBadge key={tool.id} tool={tool} />
                     ))}
+                  </div>
+                )}
+                {/* now handle suggested dishes  */}
+
+                {!isUser && msg.suggestedDishes?.length > 0 && (
+                  <div className="mt-2.5 grid w-full max-w-[85%] grid-cols-1 gap-2 sm:grid-cols-2">
+                    {msg.suggestedDishes.map((dish) => {
+                      const restName = dish.restaurant_name ?? dish.restaurantName;
+                      const eta = dish.eta_mins ?? dish.etaMins ?? 25;
+                      return (
+                        <div
+                          key={dish.id}
+                          className="rounded-xl border border-[#EAEAEA] bg-white p-3 shadow-sm"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-bold text-[#111827]">
+                                {dish.name}
+                              </p>
+                              <p className="truncate text-[11.5px] text-[#6B7280]">
+                                {restName} · ~{eta} mins · ★ {dish.rating}
+                              </p>
+                            </div>
+                            <span className="shrink-0 text-[13px] font-bold text-[#111827]">
+                              ₹{dish.price}
+                            </span>
+                          </div>
+
+                          <div className="mt-2.5 flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openPreviewForDish(dish)}
+                              className="flex-1 rounded-lg bg-[#FC8019] px-2.5 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#EA6F0A]"
+                            >
+                              Order
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                addToCart(
+                                  {
+                                    dishId: dish.id,
+                                    id: dish.id,
+                                    name: dish.name,
+                                    restaurantName: restName,
+                                  },
+                                  1
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#FC8019] bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#FC8019] hover:bg-[#FFF3E8]"
+                            >
+                              <Plus className="h-3 w-3" />
+                              Add
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 

@@ -1,4 +1,4 @@
-import { Check, CookingPot, Truck } from "lucide-react";
+import { Check, Clock, CookingPot, Truck } from "lucide-react";
 import { ORDER_STEPS } from "../../data/mockData.js";
 import { useApp } from "../../context/AppContext.jsx";
 
@@ -9,6 +9,13 @@ const STEP_LABELS = [
   { key: "OUT FOR DELIVERY", label: "OUT FOR DELIVERY" },
   { key: "DELIVERED", label: "DELIVERED" },
 ];
+
+function formatCountdown(totalSeconds) {
+  const safe = Math.max(0, Math.floor(totalSeconds ?? 0));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
 
 export default function LiveOrderCard() {
   const { liveOrder, setActiveTab } = useApp();
@@ -23,7 +30,7 @@ export default function LiveOrderCard() {
           Live Order Tracking
         </h2>
         <p className="mt-1.5 text-[13.5px] text-[#6B7280]">
-          No active orders right now. Orders you place will appear here in real time.
+          No active orders right now. Orders you place will track live with a 5-minute countdown.
         </p>
         <button
           type="button"
@@ -37,7 +44,10 @@ export default function LiveOrderCard() {
   }
 
   const activeIndex = Math.max(0, ORDER_STEPS.indexOf(liveOrder.status));
+  const isDelivered = liveOrder.status === "DELIVERED";
   const orderCode = liveOrder.orderId ?? liveOrder.id;
+  const remainingSeconds = liveOrder.remainingSeconds ?? 0;
+  const progressPct = liveOrder.progressPct ?? 0;
 
   return (
     <section
@@ -48,10 +58,14 @@ export default function LiveOrderCard() {
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FC8019] opacity-60" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FC8019]" />
-              </span>
+              {!isDelivered ? (
+                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FC8019] opacity-60" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FC8019]" />
+                </span>
+              ) : (
+                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[#16A34A]" aria-hidden="true" />
+              )}
               <h2 id="live-order-heading" className="text-[16px] font-bold text-[#111827]">
                 Live Order Tracking
               </h2>
@@ -62,22 +76,49 @@ export default function LiveOrderCard() {
           </div>
 
           <div className="text-right">
-            <span className="inline-flex items-center rounded-lg bg-[#FFF3E8] px-2.5 py-1 text-[12.5px] font-bold text-[#9A3412]">
-              ETA: {liveOrder.etaMins} mins
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12.5px] font-bold tabular-nums ${
+                isDelivered
+                  ? "bg-emerald-50 text-[#16A34A]"
+                  : "bg-[#FFF3E8] text-[#9A3412]"
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5" />
+              {isDelivered ? "Delivered" : `${formatCountdown(remainingSeconds)} left`}
             </span>
-            <p className="mt-1 max-w-[200px] text-[12px] text-[#6B7280]">
+            <p className="mt-1 max-w-[220px] text-[12px] text-[#6B7280]">
               {liveOrder.statusMessage}
             </p>
+          </div>
+        </div>
+
+        {/* Smooth Progress Bar */}
+        <div className="mt-3.5">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F1F1]">
+            <div
+              className={`h-full rounded-full transition-all duration-1000 ease-linear ${
+                isDelivered ? "bg-[#16A34A]" : "bg-[#FC8019]"
+              }`}
+              style={{ width: `${Math.max(4, progressPct)}%` }}
+            />
+          </div>
+          <div className="mt-1 flex items-center justify-between text-[11px] text-[#6B7280]">
+            <span>{progressPct}% complete</span>
+            {liveOrder.nextStageLabel && (
+              <span className="tabular-nums">
+                {liveOrder.nextStageLabel} in {formatCountdown(liveOrder.nextStageInSeconds)}
+              </span>
+            )}
           </div>
         </div>
       </div>
 
       {/* Horizontal Timeline */}
-      <div className="mt-6 overflow-x-auto pb-1">
+      <div className="mt-4 overflow-x-auto pb-1">
         <ol className="flex min-w-[390px] items-start justify-between" aria-label="Order progress">
           {STEP_LABELS.map((step, index) => {
-            const isCompleted = index < activeIndex;
-            const isActive = index === activeIndex;
+            const isCompleted = index < activeIndex || (isDelivered && index === activeIndex);
+            const isActive = index === activeIndex && !isDelivered;
             const isLast = index === STEP_LABELS.length - 1;
 
             let circleIcon = <Check className="h-3.5 w-3.5" strokeWidth={2.5} />;
@@ -92,18 +133,18 @@ export default function LiveOrderCard() {
                 {!isLast && (
                   <span
                     aria-hidden="true"
-                    className={`absolute left-[50%] top-[18px] h-[2.5px] w-full ${
-                      index < activeIndex ? "bg-[#FC8019]" : "bg-[#E5E7EB]"
+                    className={`absolute left-[50%] top-[18px] h-[2.5px] w-full transition-colors duration-500 ${
+                      index < activeIndex ? (isDelivered ? "bg-[#16A34A]" : "bg-[#FC8019]") : "bg-[#E5E7EB]"
                     }`}
                   />
                 )}
 
                 <span
-                  className={`relative z-10 flex items-center justify-center rounded-full transition-all ${
+                  className={`relative z-10 flex items-center justify-center rounded-full transition-all duration-300 ${
                     isActive
                       ? "h-10 w-10 -mt-0.5 bg-[#FC8019] text-white shadow-[0_0_0_5px_rgba(252,128,25,0.18)]"
                       : isCompleted
-                        ? "h-8 w-8 mt-0.5 bg-[#FC8019] text-white"
+                        ? `h-8 w-8 mt-0.5 text-white ${isDelivered ? "bg-[#16A34A]" : "bg-[#FC8019]"}`
                         : "h-8 w-8 mt-0.5 bg-[#F3F4F6] text-[#9CA3AF]"
                   }`}
                 >
@@ -115,7 +156,9 @@ export default function LiveOrderCard() {
                     isActive
                       ? "text-[#FC8019] font-bold"
                       : isCompleted
-                        ? "text-[#4B5563]"
+                        ? isDelivered
+                          ? "text-[#16A34A]"
+                          : "text-[#4B5563]"
                         : "text-[#6B7280]"
                   }`}
                 >

@@ -103,3 +103,9 @@ export function updateUserProfileApi(updates) {
     body: JSON.stringify(updates),
   });
 }
+export function sendChatMessageApi(message, history = []) {
+  return apiRequest("/api/chat", {
+    method: "POST",
+    body: JSON.stringify({ message, history }),
+  });
+}

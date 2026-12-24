@@ -65,7 +65,8 @@ export function AppProvider({ children }) {
   const [profileOverrides, setProfileOverrides] = useState({});
   const [activeTab, setActiveTab] = useState("dashboard");
   const [cartItems, setCartItems] = useState([]);
-  const [recentOrders, setRecentOrders] = useState([]);
+  const [recentOrdersRaw, setRecentOrders] = useState([]);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [dataLoading, setDataLoading] = useState(true);
   const [chatMessages, setChatMessages] = useState(initialChatMessages);
   const [pendingPrompt, setPendingPrompt] = useState("");
@@ -120,9 +121,90 @@ export function AppProvider({ children }) {
     loadUserData();
   }, [loadUserData]);
 
+  // Tick every second while there is an order still in progress
+  useEffect(() => {
+    const hasActive = recentOrdersRaw.some((o) => {
+      if (o.status === "DELIVERED") return false;
+      const totalMs = Math.max(60, (Number(o.etaMins) || 5) * 60) * 1000;
+      const createdMs = new Date(o.createdAt ?? Date.now()).getTime();
+      return Date.now() - createdMs < totalMs + 2000;
+    });
+
+    if (!hasActive) return undefined;
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [recentOrdersRaw]);
+
+  // Compute live status, countdown seconds, and progress % from createdAt
+  const recentOrders = useMemo(() => {
+    return recentOrdersRaw.map((order) => {
+      if (order.status === "DELIVERED" && !order.createdAt) {
+        return { ...order, remainingSeconds: 0, progressPct: 100, nextStageInSeconds: 0, nextStageLabel: null };
+      }
+
+      const totalSec = Math.max(60, (Number(order.etaMins) || 5) * 60);
+      const createdMs = new Date(order.createdAt ?? nowMs).getTime();
+      const elapsedSec = Math.max(0, (nowMs - createdMs) / 1000);
+      const ratio = Math.min(1, elapsedSec / totalSec);
+      const remainingSeconds = Math.max(0, Math.ceil(totalSec - elapsedSec));
+      const progressPct = Math.round(ratio * 100);
+
+      let status = "PLACED";
+      let statusMessage = `Order sent to ${order.restaurantName}`;
+      let nextStageLabel = "Accepted";
+      let nextThresholdRatio = 0.1;
+
+      if (ratio >= 1) {
+        status = "DELIVERED";
+        statusMessage = "Delivered! Enjoy your meal";
+        nextStageLabel = null;
+        nextThresholdRatio = 1;
+      } else if (ratio >= 0.7) {
+        status = "OUT FOR DELIVERY";
+        statusMessage = "Delivery partner is on the way";
+        nextStageLabel = "Delivered";
+        nextThresholdRatio = 1;
+      } else if (ratio >= 0.25) {
+        status = "PREPARING";
+        statusMessage = `Chef is preparing your ${order.itemSummary}`;
+        nextStageLabel = "Out for delivery";
+        nextThresholdRatio = 0.7;
+      } else if (ratio >= 0.1) {
+        status = "ACCEPTED";
+        statusMessage = `${order.restaurantName} accepted your order`;
+        nextStageLabel = "Preparing";
+        nextThresholdRatio = 0.25;
+      }
+
+      const nextStageInSeconds = nextStageLabel
+        ? Math.max(1, Math.ceil(totalSec * nextThresholdRatio - elapsedSec))
+        : 0;
+
+      return {
+        ...order,
+        status,
+        statusMessage,
+        remainingSeconds,
+        progressPct,
+        nextStageLabel,
+        nextStageInSeconds,
+      };
+    });
+  }, [recentOrdersRaw, nowMs]);
+
   const liveOrder = useMemo(() => {
-    return recentOrders.find((o) => o.status !== "DELIVERED") ?? null;
-  }, [recentOrders]);
+    const active = recentOrders.find((o) => o.status !== "DELIVERED");
+    if (active) return active;
+
+    // Keep just-delivered order visible for 60s so user sees the 5/5 DELIVERED state
+    const latest = recentOrders[0];
+    if (latest?.createdAt) {
+      const totalMs = Math.max(60, (Number(latest.etaMins) || 5) * 60) * 1000;
+      const doneMs = new Date(latest.createdAt).getTime() + totalMs;
+      if (nowMs - doneMs < 60_000) return latest;
+    }
+    return null;
+  }, [recentOrders, nowMs]);
 
   const updateProfile = useCallback(
     async (updates) => {
