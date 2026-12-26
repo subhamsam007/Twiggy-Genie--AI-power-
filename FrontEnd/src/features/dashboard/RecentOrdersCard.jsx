@@ -46,8 +46,16 @@ export default function RecentOrdersCard() {
               </div>
 
               <div className="flex shrink-0 items-center gap-4 sm:gap-5">
-                <span className="rounded-full bg-[#FFF3E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#C2410C]">
-                  {order.status}
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    order.status === "CANCELLED"
+                      ? "bg-rose-50 text-rose-700"
+                      : order.status === "DELIVERED"
+                        ? "bg-emerald-50 text-[#16A34A]"
+                        : "bg-[#FFF3E8] text-[#C2410C]"
+                  }`}
+                >
+                  {order.status.replaceAll("_", " ")}
                 </span>
 
                 <span className="min-w-[46px] text-right text-[14px] font-semibold text-[#111827]">

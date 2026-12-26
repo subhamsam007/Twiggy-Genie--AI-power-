@@ -103,7 +103,7 @@ export const ORDER_STEPS = [
   "PLACED",
   "ACCEPTED",
   "PREPARING",
-  "OUT FOR DELIVERY",
+  "OUT_FOR_DELIVERY",
   "DELIVERED",
 ];
 

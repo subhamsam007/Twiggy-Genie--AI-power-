@@ -82,7 +82,37 @@ export function hasBlockedAllergen(dish, blockedList) {
   return dishAllergens.some((a) => blockedList.includes(a));
 }
 
-export function estimateEtaMins(prepMinutes = 15) {
-  // Prep time + simple delivery travel estimate
-  return Math.max(15, Number(prepMinutes) + 14);
+const CITY_CENTERS = {
+  bengaluru: { lat: 12.9716, lng: 77.5946 },
+  mumbai: { lat: 19.076, lng: 72.8777 },
+  delhi: { lat: 28.6139, lng: 77.209 },
+  hyderabad: { lat: 17.385, lng: 78.4867 },
+  chennai: { lat: 13.0827, lng: 80.2707 },
+  pune: { lat: 18.5204, lng: 73.8567 },
+};
+
+export function haversineKm(lat1, lng1, lat2, lng2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function estimateEtaMins(prepMinutes = 15, restaurant = null) {
+  let travelMins = 12;
+
+  if (restaurant?.lat != null && restaurant?.lng != null) {
+    const center = CITY_CENTERS[(restaurant.city || "").toLowerCase()];
+    if (center) {
+      const distanceKm = haversineKm(center.lat, center.lng, restaurant.lat, restaurant.lng);
+      // Assume ~20 km/h city delivery speed + 5 min pickup buffer
+      travelMins = Math.max(8, Math.round(distanceKm * 3 + 5));
+    }
+  }
+
+  return Math.max(15, Number(prepMinutes) + travelMins);
 }

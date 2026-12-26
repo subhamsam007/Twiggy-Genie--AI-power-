@@ -1,5 +1,7 @@
 import { dishById, restaurantById } from "../data/catalog.js";
 import { Cart } from "../models/Cart.js";
+import { User } from "../models/User.js";
+import { validateDishForUser } from "../services/guardrails.service.js";
 
 function toCartItem(dish, restaurant, quantity) {
   return {
@@ -49,9 +51,14 @@ export async function addCartItem(req, res, next) {
     if (!restaurant) {
       return res.status(404).json({ error: `Restaurant not found for dish: ${dishId}` });
     }
-    if (!restaurant.is_open) {
+    // Hard backend guardrails: closed restaurant, diet, and allergens
+    const user = await User.findById(req.user.sub).lean();
+    const guardrailCheck = validateDishForUser(dish, restaurant, user);
+    if (!guardrailCheck.ok) {
       return res.status(400).json({
-        error: `${restaurant.name} is currently closed and cannot take orders.`,
+        error: guardrailCheck.error,
+        code: guardrailCheck.code,
+        conflicts: guardrailCheck.conflicts ?? [],
       });
     }
 

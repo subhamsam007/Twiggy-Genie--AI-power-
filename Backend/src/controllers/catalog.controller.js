@@ -10,6 +10,7 @@ import {
   restaurantById,
   restaurants,
 } from "../data/catalog.js";
+import { sanitizeUntrustedText } from "../services/guardrails.service.js";
 
 function formatDish(dish, restaurant) {
   return {
@@ -27,7 +28,7 @@ function formatDish(dish, restaurant) {
     allergens: dish.allergens ?? [],
     price: dish.price,
     prep_minutes: dish.prep_minutes,
-    etaMins: estimateEtaMins(dish.prep_minutes),
+    etaMins: estimateEtaMins(dish.prep_minutes, restaurant),
     rating: dish.rating,
   };
 }
@@ -80,8 +81,9 @@ export function listRestaurants(req, res) {
         : 15;
     return {
       ...rest,
+      description: sanitizeUntrustedText(rest.description),
       dishCount: restDishes.length,
-      etaMins: estimateEtaMins(avgPrep),
+      etaMins: estimateEtaMins(avgPrep, rest),
     };
   });
 
@@ -132,6 +134,7 @@ export function getRestaurantMenu(req, res) {
   return res.status(200).json({
     restaurant: {
       ...restaurant,
+      description: sanitizeUntrustedText(restaurant.description),
       dishCount: (dishesByRestaurantId.get(restaurantId) ?? []).length,
     },
     dishes: menu,
@@ -176,7 +179,7 @@ export function listDishes(req, res) {
     if (!matchesDiet(dish, diet)) continue;
     if (spice === "spicy" && dish.spice_level < 4) continue;
     if (maxPrice !== null && Number.isFinite(maxPrice) && dish.price > maxPrice) continue;
-    if (maxEta !== null && Number.isFinite(maxEta) && estimateEtaMins(dish.prep_minutes) > maxEta) {
+    if (maxEta !== null && Number.isFinite(maxEta) && estimateEtaMins(dish.prep_minutes, rest) > maxEta) {
       continue;
     }
     if (hasBlockedAllergen(dish, blockedAllergens)) continue;

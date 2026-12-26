@@ -1,4 +1,5 @@
-import { Check, Clock, CookingPot, Truck } from "lucide-react";
+import { useState } from "react";
+import { Check, Clock, CookingPot, Truck, X } from "lucide-react";
 import { ORDER_STEPS } from "../../data/mockData.js";
 import { useApp } from "../../context/AppContext.jsx";
 
@@ -6,7 +7,7 @@ const STEP_LABELS = [
   { key: "PLACED", label: "PLACED" },
   { key: "ACCEPTED", label: "ACCEPTED" },
   { key: "PREPARING", label: "PREPARING" },
-  { key: "OUT FOR DELIVERY", label: "OUT FOR DELIVERY" },
+  { key: "OUT_FOR_DELIVERY", label: "OUT FOR DELIVERY" },
   { key: "DELIVERED", label: "DELIVERED" },
 ];
 
@@ -18,7 +19,8 @@ function formatCountdown(totalSeconds) {
 }
 
 export default function LiveOrderCard() {
-  const { liveOrder, setActiveTab } = useApp();
+  const { liveOrder, cancelOrder, setActiveTab } = useApp();
+  const [cancelling, setCancelling] = useState(false);
 
   if (!liveOrder) {
     return (
@@ -45,9 +47,19 @@ export default function LiveOrderCard() {
 
   const activeIndex = Math.max(0, ORDER_STEPS.indexOf(liveOrder.status));
   const isDelivered = liveOrder.status === "DELIVERED";
+  const canCancel = ["PLACED", "ACCEPTED", "PREPARING"].includes(liveOrder.status);
   const orderCode = liveOrder.orderId ?? liveOrder.id;
   const remainingSeconds = liveOrder.remainingSeconds ?? 0;
   const progressPct = liveOrder.progressPct ?? 0;
+
+  const onCancel = async () => {
+    setCancelling(true);
+    try {
+      await cancelOrder(orderCode);
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   return (
     <section
@@ -102,13 +114,26 @@ export default function LiveOrderCard() {
               style={{ width: `${Math.max(4, progressPct)}%` }}
             />
           </div>
-          <div className="mt-1 flex items-center justify-between text-[11px] text-[#6B7280]">
+          <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#6B7280]">
             <span>{progressPct}% complete</span>
-            {liveOrder.nextStageLabel && (
-              <span className="tabular-nums">
-                {liveOrder.nextStageLabel} in {formatCountdown(liveOrder.nextStageInSeconds)}
-              </span>
-            )}
+            <div className="flex items-center gap-3">
+              {liveOrder.nextStageLabel && (
+                <span className="tabular-nums">
+                  {liveOrder.nextStageLabel} in {formatCountdown(liveOrder.nextStageInSeconds)}
+                </span>
+              )}
+              {canCancel && (
+                <button
+                  type="button"
+                  disabled={cancelling}
+                  onClick={onCancel}
+                  className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-60"
+                >
+                  <X className="h-3 w-3" />
+                  {cancelling ? "Cancelling..." : "Cancel"}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -124,7 +149,7 @@ export default function LiveOrderCard() {
             let circleIcon = <Check className="h-3.5 w-3.5" strokeWidth={2.5} />;
             if (step.key === "PREPARING") {
               circleIcon = <CookingPot className="h-[18px] w-[18px]" strokeWidth={2} />;
-            } else if (step.key === "OUT FOR DELIVERY") {
+            } else if (step.key === "OUT_FOR_DELIVERY") {
               circleIcon = <Truck className="h-4 w-4" strokeWidth={1.9} />;
             }
 

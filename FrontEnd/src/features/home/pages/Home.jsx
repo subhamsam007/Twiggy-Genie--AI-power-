@@ -17,7 +17,19 @@ import DashboardPage from "../../dashboard/DashboardPage.jsx";
 import ExploreMenusPage from "../../menus/ExploreMenusPage.jsx";
 
 function OrdersView() {
-  const { recentOrders, liveOrder, reorderRecent, setActiveTab } = useApp();
+  const { recentOrders, liveOrder, reorderRecent, cancelOrder, setActiveTab } = useApp();
+  const [cancellingId, setCancellingId] = useState(null);
+
+  const canCancelLive = liveOrder && ["PLACED", "ACCEPTED", "PREPARING"].includes(liveOrder.status);
+
+  const handleCancel = async (orderId) => {
+    setCancellingId(orderId);
+    try {
+      await cancelOrder(orderId);
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   if (!liveOrder && recentOrders.length === 0) {
     return (
@@ -54,9 +66,21 @@ function OrdersView() {
               </h2>
               <p className="text-[13px] text-[#6B7280]">{liveOrder.statusMessage}</p>
             </div>
-            <span className="rounded-lg bg-[#FFF3E8] px-3 py-1 text-[13px] font-bold text-[#C2410C]">
-              ETA: ~{liveOrder.etaMins} mins
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="rounded-lg bg-[#FFF3E8] px-3 py-1 text-[13px] font-bold text-[#C2410C]">
+                {liveOrder.status.replaceAll("_", " ")}
+              </span>
+              {canCancelLive && (
+                <button
+                  type="button"
+                  disabled={cancellingId === liveOrder.orderId}
+                  onClick={() => handleCancel(liveOrder.orderId)}
+                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1 text-[12.5px] font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
+                >
+                  {cancellingId === liveOrder.orderId ? "Cancelling..." : "Cancel Order"}
+                </button>
+              )}
+            </div>
           </div>
         </section>
       )}
@@ -76,8 +100,16 @@ function OrdersView() {
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <span className="rounded-full bg-[#FFF3E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#C2410C]">
-                  {order.status}
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    order.status === "CANCELLED"
+                      ? "bg-rose-50 text-rose-700"
+                      : order.status === "DELIVERED"
+                        ? "bg-emerald-50 text-[#16A34A]"
+                        : "bg-[#FFF3E8] text-[#C2410C]"
+                  }`}
+                >
+                  {order.status.replaceAll("_", " ")}
                 </span>
                 <span className="text-[14px] font-bold text-[#111827]">₹{order.total}</span>
                 <button

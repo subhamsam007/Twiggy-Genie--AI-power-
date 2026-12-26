@@ -181,7 +181,7 @@ function executeTool(name, args = {}) {
         is_open: r.is_open,
         price_band: r.price_band,
         min_dish_price_inr: minDishPrice,
-        avg_eta_mins: estimateEtaMins(avgPrep),
+        avg_eta_mins: estimateEtaMins(avgPrep, r),
         dish_count: restDishes.length,
       };
     });
@@ -213,7 +213,7 @@ function executeTool(name, args = {}) {
       if (jainOnly && !d.jain_friendly) continue;
       if (maxPrice !== null && d.price > maxPrice) continue;
       if (minSpice !== null && d.spice_level < minSpice) continue;
-      const etaMins = estimateEtaMins(d.prep_minutes);
+      const etaMins = estimateEtaMins(d.prep_minutes, r);
       if (maxEta !== null && etaMins > maxEta) continue;
       if (hasBlockedAllergen(d, blocked)) continue;
       if (q && q !== "lunch" && q !== "dinner" && q !== "food") {
@@ -278,7 +278,7 @@ function executeTool(name, args = {}) {
         allergens: d.allergens ?? [],
         price: d.price,
         prep_minutes: d.prep_minutes,
-        eta_mins: estimateEtaMins(d.prep_minutes),
+        eta_mins: estimateEtaMins(d.prep_minutes, rest),
         rating: d.rating,
       }));
 

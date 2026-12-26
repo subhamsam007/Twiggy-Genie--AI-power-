@@ -44,6 +44,7 @@ export default function GenieChatPage() {
     guardrails,
     addToCart,
     removeFromCart,
+    previewOrder,
     placeOrder,
     setActiveTab,
   } = useApp();
@@ -67,8 +68,9 @@ export default function GenieChatPage() {
     async (msgId, preview) => {
       try {
         await placeOrder({
-          items: preview.items.map((i) => ({ dishId: i.id, quantity: i.quantity || 1 })),
           confirmationId: preview.confirmationId,
+          confirmHighValue: Boolean(preview.requiresHighValueConfirm),
+          clearCartLocal: false,
         });
 
         setChatMessages((prev) =>
@@ -224,37 +226,66 @@ export default function GenieChatPage() {
     [isStreaming, chatMessages, setChatMessages, confirmPreviewOrder]
   );
 
-  const openPreviewForDish = (dish) => {
-    const confirmationId = `CNF-${Math.floor(1000 + Math.random() * 9000)}`;
-    const normalizedDish = {
-      id: dish.id,
-      name: dish.name,
-      restaurant_id: dish.restaurant_id,
-      restaurantName: dish.restaurant_name ?? dish.restaurantName,
-      price: dish.price,
-      etaMins: dish.eta_mins ?? dish.etaMins ?? 25,
-    };
+  const openPreviewForDish = async (dish) => {
+    const restName = dish.restaurant_name ?? dish.restaurantName;
+    try {
+      const preview = await previewOrder({
+        items: [{ dishId: dish.id, quantity: 1 }],
+      });
 
-    setChatMessages((prev) => [
-      ...prev,
-      {
-        id: `msg-preview-${Date.now()}`,
-        role: "assistant",
-        content: `Ready to order **${normalizedDish.name}** from **${normalizedDish.restaurantName}**? Confirm below:`,
-        timestamp: "Now",
-        toolCalls: [],
-        suggestedDishes: [],
-        orderPreview: {
-          confirmationId,
-          restaurantName: normalizedDish.restaurantName,
-          dish: normalizedDish,
-          items: [{ ...normalizedDish, quantity: 1 }],
-          total: normalizedDish.price,
-          etaMins: normalizedDish.etaMins,
-          status: "pending",
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `msg-preview-${Date.now()}`,
+          role: "assistant",
+          content: preview.requiresHighValueConfirm
+            ? `**${dish.name}** totals **₹${preview.total}** (over ₹2,000). Please confirm below:`
+            : `Ready to order **${dish.name}** from **${restName}**? Confirm below:`,
+          timestamp: "Now",
+          toolCalls: [
+            {
+              id: `tc-preview-${Date.now()}`,
+              name: "preview_order",
+              durationMs: 42,
+              args: { dish_id: dish.id, quantity: 1 },
+              result: {
+                confirmation_id: preview.confirmationId,
+                total_inr: preview.total,
+                guardrails: preview.guardrails,
+              },
+            },
+          ],
+          suggestedDishes: [],
+          orderPreview: {
+            confirmationId: preview.confirmationId,
+            restaurantName: preview.restaurantName,
+            requiresHighValueConfirm: preview.requiresHighValueConfirm,
+            dish: {
+              id: dish.id,
+              dishId: dish.id,
+              name: dish.name,
+              restaurantName: preview.restaurantName,
+            },
+            items: preview.items.map((i) => ({ ...i, id: i.dishId })),
+            total: preview.total,
+            etaMins: preview.etaMins,
+            status: "pending",
+          },
         },
-      },
-    ]);
+      ]);
+    } catch (err) {
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `msg-guardrail-${Date.now()}`,
+          role: "assistant",
+          content: `Blocked by safety guardrail: ${err.message}`,
+          timestamp: "Now",
+          toolCalls: [],
+          suggestedDishes: [],
+        },
+      ]);
+    }
   };
 
   useEffect(() => {

@@ -3,10 +3,12 @@ import { initialChatMessages, normalizeAllergen } from "../data/mockData.js";
 import { useAuth } from "../features/auth/components/hooks/useauth.js";
 import {
   addCartItemApi,
+  cancelOrderApi,
   clearCartApi,
   fetchCart,
   fetchOrders,
   placeOrderApi,
+  previewOrderApi,
   removeCartItemApi,
   updateCartItemApi,
   updateUserProfileApi,
@@ -124,7 +126,7 @@ export function AppProvider({ children }) {
   // Tick every second while there is an order still in progress
   useEffect(() => {
     const hasActive = recentOrdersRaw.some((o) => {
-      if (o.status === "DELIVERED") return false;
+      if (o.status === "DELIVERED" || o.status === "CANCELLED") return false;
       const totalMs = Math.max(60, (Number(o.etaMins) || 5) * 60) * 1000;
       const createdMs = new Date(o.createdAt ?? Date.now()).getTime();
       return Date.now() - createdMs < totalMs + 2000;
@@ -138,6 +140,16 @@ export function AppProvider({ children }) {
   // Compute live status, countdown seconds, and progress % from createdAt
   const recentOrders = useMemo(() => {
     return recentOrdersRaw.map((order) => {
+      if (order.status === "CANCELLED") {
+        return {
+          ...order,
+          statusMessage: order.statusMessage || "Order cancelled by user",
+          remainingSeconds: 0,
+          progressPct: 0,
+          nextStageInSeconds: 0,
+          nextStageLabel: null,
+        };
+      }
       if (order.status === "DELIVERED" && !order.createdAt) {
         return { ...order, remainingSeconds: 0, progressPct: 100, nextStageInSeconds: 0, nextStageLabel: null };
       }
@@ -160,7 +172,7 @@ export function AppProvider({ children }) {
         nextStageLabel = null;
         nextThresholdRatio = 1;
       } else if (ratio >= 0.7) {
-        status = "OUT FOR DELIVERY";
+        status = "OUT_FOR_DELIVERY";
         statusMessage = "Delivery partner is on the way";
         nextStageLabel = "Delivered";
         nextThresholdRatio = 1;
@@ -193,12 +205,14 @@ export function AppProvider({ children }) {
   }, [recentOrdersRaw, nowMs]);
 
   const liveOrder = useMemo(() => {
-    const active = recentOrders.find((o) => o.status !== "DELIVERED");
+    const active = recentOrders.find(
+      (o) => o.status !== "DELIVERED" && o.status !== "CANCELLED"
+    );
     if (active) return active;
 
     // Keep just-delivered order visible for 60s so user sees the 5/5 DELIVERED state
     const latest = recentOrders[0];
-    if (latest?.createdAt) {
+    if (latest?.status === "DELIVERED" && latest?.createdAt) {
       const totalMs = Math.max(60, (Number(latest.etaMins) || 5) * 60) * 1000;
       const doneMs = new Date(latest.createdAt).getTime() + totalMs;
       if (nowMs - doneMs < 60_000) return latest;
@@ -301,13 +315,25 @@ export function AppProvider({ children }) {
     [addToCart]
   );
 
-  const placeOrder = useCallback(
-    async ({ items, confirmationId } = {}) => {
+  const previewOrder = useCallback(
+    async ({ items } = {}) => {
       try {
-        const data = await placeOrderApi({ items, confirmationId });
+        return await previewOrderApi({ items });
+      } catch (err) {
+        showToast(err.message || "Could not preview order", "error");
+        throw err;
+      }
+    },
+    [showToast]
+  );
+
+  const placeOrder = useCallback(
+    async ({ confirmationId, confirmHighValue = false, clearCartLocal = true } = {}) => {
+      try {
+        const data = await placeOrderApi({ confirmationId, confirmHighValue });
         const createdOrder = data.order;
         setRecentOrders((prev) => [createdOrder, ...prev]);
-        if (!items || items.length === 0) {
+        if (clearCartLocal) {
           setCartItems([]);
         }
         setNotifications((prev) => [
@@ -324,6 +350,34 @@ export function AppProvider({ children }) {
         return createdOrder;
       } catch (err) {
         showToast(err.message || "Could not place order", "error");
+        throw err;
+      }
+    },
+    [showToast]
+  );
+
+  const cancelOrder = useCallback(
+    async (orderId) => {
+      try {
+        const data = await cancelOrderApi(orderId);
+        const updated = data.order;
+        setRecentOrders((prev) =>
+          prev.map((o) => (o.orderId === orderId ? { ...o, ...updated } : o))
+        );
+        setNotifications((prev) => [
+          {
+            id: `notif-cancel-${Date.now()}`,
+            title: `Order ${orderId} cancelled`,
+            detail: `${updated.restaurantName} · Cancelled by user`,
+            time: "Just now",
+            unread: true,
+          },
+          ...prev,
+        ]);
+        showToast(`Order ${orderId} cancelled`, "info");
+        return updated;
+      } catch (err) {
+        showToast(err.message || "Could not cancel order", "error");
         throw err;
       }
     },
@@ -369,7 +423,9 @@ export function AppProvider({ children }) {
     guardrails,
     liveOrder,
     recentOrders,
+    previewOrder,
     placeOrder,
+    cancelOrder,
     chatMessages,
     setChatMessages,
     pendingPrompt,

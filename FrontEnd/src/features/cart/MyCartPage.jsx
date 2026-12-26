@@ -21,12 +21,14 @@ export default function MyCartPage() {
     guardrails,
     updateCartQuantity,
     removeFromCart,
+    previewOrder,
     placeOrder,
     setActiveTab,
   } = useApp();
 
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [confirmationId, setConfirmationId] = useState("");
+  const [previewData, setPreviewData] = useState(null);
+  const [confirmHighValue, setConfirmHighValue] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [placedOrder, setPlacedOrder] = useState(null);
 
@@ -35,16 +37,28 @@ export default function MyCartPage() {
   const grandTotal = guardrails.subtotal + deliveryFee + gst;
   const dietLabel = (DIET_META[userProfile.diet] ?? DIET_META.veg).label;
 
-  const openPreview = () => {
-    setConfirmationId(`CNF-${Math.floor(10000 + Math.random() * 90000)}`);
-    setPreviewOpen(true);
+  const openPreview = async () => {
+    setPreviewing(true);
+    setConfirmHighValue(false);
+    try {
+      const data = await previewOrder({});
+      setPreviewData(data);
+    } finally {
+      setPreviewing(false);
+    }
   };
 
   const confirmOrder = async () => {
+    if (!previewData?.confirmationId) return;
     setPlacing(true);
     try {
-      const order = await placeOrder({ confirmationId });
-      setPreviewOpen(false);
+      const order = await placeOrder({
+        confirmationId: previewData.confirmationId,
+        confirmHighValue,
+        clearCartLocal: true,
+      });
+      setPreviewData(null);
+      setConfirmHighValue(false);
       setPlacedOrder(order);
     } finally {
       setPlacing(false);
@@ -289,27 +303,41 @@ export default function MyCartPage() {
             Delivering to <strong className="text-[#111827]">{userProfile.address}</strong>
           </p>
 
-          {!previewOpen ? (
+          {!previewData ? (
             <button
               type="button"
+              disabled={previewing}
               onClick={openPreview}
-              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#FC8019] text-[14.5px] font-semibold text-white shadow-[0_8px_18px_rgba(252,128,25,0.28)] hover:bg-[#EA6F0A]"
+              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#FC8019] text-[14.5px] font-semibold text-white shadow-[0_8px_18px_rgba(252,128,25,0.28)] hover:bg-[#EA6F0A] disabled:opacity-60"
             >
               <Sparkles className="h-4 w-4" />
-              Preview &amp; Place Order
+              {previewing ? "Checking guardrails..." : "Preview & Place Order"}
             </button>
           ) : (
             <div className="mt-4 rounded-2xl border border-[#F8C496] bg-[#FFF9F4] p-4">
               <p className="text-[12px] font-bold uppercase tracking-wide text-[#C2410C]">
-                Confirmation Preview · {confirmationId}
+                Server Preview · {previewData.confirmationId}
               </p>
               <p className="mt-1 text-[13px] text-[#374151]">
-                Confirm placing {cartCount} item(s) for <strong>₹{grandTotal}</strong>.
+                Confirm placing {cartCount} item(s) for <strong>₹{previewData.total}</strong>.
               </p>
+              {previewData.requiresHighValueConfirm && (
+                <label className="mt-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-[12px] font-medium text-amber-900 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={confirmHighValue}
+                    onChange={(e) => setConfirmHighValue(e.target.checked)}
+                    className="mt-0.5 accent-[#FC8019]"
+                  />
+                  <span>
+                    This order exceeds ₹2,000. I explicitly confirm placing this high-value order.
+                  </span>
+                </label>
+              )}
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"
-                  disabled={placing}
+                  disabled={placing || (previewData.requiresHighValueConfirm && !confirmHighValue)}
                   onClick={confirmOrder}
                   className="flex-1 rounded-xl bg-[#FC8019] py-2 text-[13px] font-semibold text-white hover:bg-[#EA6F0A] disabled:opacity-60"
                 >
@@ -318,7 +346,10 @@ export default function MyCartPage() {
                 <button
                   type="button"
                   disabled={placing}
-                  onClick={() => setPreviewOpen(false)}
+                  onClick={() => {
+                    setPreviewData(null);
+                    setConfirmHighValue(false);
+                  }}
                   className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6]"
                 >
                   Back

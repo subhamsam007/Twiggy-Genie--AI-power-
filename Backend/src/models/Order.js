@@ -4,8 +4,9 @@ export const ORDER_STATUS_VALUES = Object.freeze([
   "PLACED",
   "ACCEPTED",
   "PREPARING",
-  "OUT FOR DELIVERY",
+  "OUT_FOR_DELIVERY",
   "DELIVERED",
+  "CANCELLED",
 ]);
 
 const orderItemSchema = new mongoose.Schema(

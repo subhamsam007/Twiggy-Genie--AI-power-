@@ -90,10 +90,27 @@ export function fetchOrders() {
   return apiRequest("/api/orders");
 }
 
-export function placeOrderApi({ items, confirmationId } = {}) {
+export function previewOrderApi({ items } = {}) {
+  return apiRequest("/api/orders/preview", {
+    method: "POST",
+    body: JSON.stringify({ items }),
+  });
+}
+
+export function placeOrderApi({ confirmationId, confirmHighValue = false } = {}) {
   return apiRequest("/api/orders", {
     method: "POST",
-    body: JSON.stringify({ items, confirmationId }),
+    body: JSON.stringify({ confirmationId, confirmHighValue }),
+  });
+}
+
+export function trackOrderApi(orderId) {
+  return apiRequest(`/api/orders/${encodeURIComponent(orderId)}`);
+}
+
+export function cancelOrderApi(orderId) {
+  return apiRequest(`/api/orders/${encodeURIComponent(orderId)}/cancel`, {
+    method: "POST",
   });
 }
 
