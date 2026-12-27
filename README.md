@@ -22,6 +22,9 @@ Set up delivery address, diet preference (`Veg`, `Jain`, `Eggetarian`, `Non-Veg`
 
 ![Twiggy Genie AI Registration Page ](https://github.com/subhamsam007/Twiggy-Genie--AI-power-/blob/main/Gemini_Generated_Image_56d46b8a0044bfd9%20(2).png?raw=true)
 
+## Login:
+![Twiggy Genie AI Login Page ](https://github.com/subhamsam007/Twiggy-Genie--AI-power-/blob/main/Gemini_Generated_Image_56d46b8a0044bfd9.png?raw=true)
+
 ### Dashboard
 Bento grid showing live weather/time-of-day meal suggestions, diet & safety profile, active guardrails, real-time order tracking with exact prep + travel ETA countdown, recent orders, and cart summary.
 
