@@ -6,6 +6,14 @@ This document outlines the structural design of Twiggy Genie AI, end-to-end requ
 
 ## 1. System Topology
 
+### Tech Stack & Core SDKs
+- **Runtime:** Node.js `>= 20` (ES Modules, JavaScript)
+- **AI SDK:** `@google/genai` (`^3.12.0`) running `gemini-3.5-flash-lite` with function calling and `generateContentStream`
+- **MCP SDK:** `@modelcontextprotocol/sdk` (`^1.32.3`) using `McpServer`, `Client`, `StreamableHTTPServerTransport` (remote `/mcp`), and `InMemoryTransport` (in-process Genie agent), validated with `zod` (`^4.6.7`)
+- **Backend:** Express `^5.1.0`, Mongoose `^9.13.6` (MongoDB), `bcryptjs` `^3.0.3`, `jsonwebtoken` `^9.0.2`, `cors` `^2.8.5`, `cookie-parser` `^1.4.7`, `dotenv` `^16.4.7`
+- **Frontend:** React `^19.1.0`, React Router `^7.5.0`, Vite `^6.3.1`, Tailwind CSS `^4.3.5` (`@tailwindcss/vite`), Sass `^1.86.3`, Lucide React `^1.96.0`
+- **Protocols & External APIs:** Server-Sent Events (SSE), Web Speech API (`SpeechRecognition` & `speechSynthesis`), Open-Meteo REST API
+
 ```mermaid
 flowchart LR
     Web["Web App (React + Vite)"] -->|"Cookie / Bearer JWT (/api/*)"| API["Express 5 Commerce API"]

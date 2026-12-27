@@ -8,6 +8,7 @@ import { errorHandler, notFound } from "./middlewares/error.middleware.js";
 
 const app = express();
 
+app.set("trust proxy", 1);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());

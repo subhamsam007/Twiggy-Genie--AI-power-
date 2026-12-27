@@ -13,7 +13,7 @@ const isProduction = process.env.NODE_ENV === "production";
 
 const BASE_COOKIE_OPTIONS = {
   httpOnly: true,
-  sameSite: "lax",
+  sameSite: isProduction ? "none" : "lax",
   secure: isProduction,
 };
 
