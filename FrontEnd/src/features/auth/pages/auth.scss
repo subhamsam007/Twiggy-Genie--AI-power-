@@ -5,11 +5,11 @@
   justify-content: center;
   padding: 1.5rem;
   color: var(--text-primary);
-  background-color: #f6f2ec;
+  background-color: #e6dcd0;
   background-image:
-    radial-gradient(ellipse 75% 55% at 12% 8%, rgba(251, 146, 60, 0.14), transparent 60%),
-    radial-gradient(ellipse 65% 50% at 92% 92%, rgba(253, 186, 116, 0.16), transparent 60%),
-    radial-gradient(ellipse 55% 45% at 85% 8%, rgba(255, 237, 213, 0.55), transparent 55%);
+    radial-gradient(ellipse 75% 55% at 12% 8%, rgba(226, 114, 42, 0.14), transparent 60%),
+    radial-gradient(ellipse 65% 50% at 92% 90%, rgba(208, 128, 66, 0.15), transparent 60%),
+    radial-gradient(ellipse 58% 46% at 82% 8%, rgba(44, 122, 74, 0.06), transparent 56%);
 }
 
 .auth-shell {
@@ -33,19 +33,19 @@
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
 }
 
-/* LEFT CREAM-TO-PEACH HERO CARD */
+/* LEFT WARM APRICOT-TO-TERRACOTTA-CREAM HERO CARD */
 .auth-hero {
   position: relative;
   overflow: hidden;
   border-radius: 22px;
-  border: 1px solid rgba(234, 128, 52, 0.22);
+  border: 1px solid rgba(196, 112, 52, 0.24);
   background:
-    radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 245, 230, 0.45) 45%, transparent 72%),
-    linear-gradient(170deg, #fffaf2 0%, #fff0dc 52%, #ffdcb8 100%);
+    radial-gradient(circle at 50% 24%, rgba(252, 245, 236, 0.72) 0%, rgba(246, 224, 198, 0.38) 46%, transparent 74%),
+    linear-gradient(170deg, #f7ebdc 0%, #f1d9be 52%, #e8be96 100%);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 10px 26px -10px rgba(194, 92, 24, 0.14),
-    0 26px 52px -22px rgba(15, 23, 42, 0.1);
+    0 1px 0 rgba(255, 248, 238, 0.78) inset,
+    0 10px 26px -10px rgba(140, 68, 22, 0.18),
+    0 26px 52px -22px rgba(68, 42, 20, 0.14);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -59,7 +59,7 @@
   position: absolute;
   inset: auto -20% -28% -20%;
   height: 50%;
-  background: radial-gradient(ellipse at center, rgba(251, 146, 60, 0.22), transparent 68%);
+  background: radial-gradient(ellipse at center, rgba(214, 108, 38, 0.2), transparent 68%);
   pointer-events: none;
 }
 
@@ -93,7 +93,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 16px 26px rgba(194, 92, 24, 0.18));
+  filter: drop-shadow(0 16px 26px rgba(140, 68, 22, 0.2));
   animation: auth-float 4.2s ease-in-out infinite;
 
   img {
@@ -109,7 +109,7 @@
   font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #1f1712;
+  color: #2c1e15;
 }
 
 .auth-hero-title {
@@ -118,17 +118,17 @@
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.03em;
-  color: #18120e;
+  color: #22160f;
 }
 
 .auth-hero-subtitle {
   margin: 0 0 1.4rem;
   font-size: 0.94rem;
   line-height: 1.5;
-  color: #574b42;
+  color: #5a4435;
 }
 
-/* Stacked white pill badges */
+/* Stacked soft cream pill badges */
 .auth-feature-pills {
   list-style: none;
   margin: 0 0 1.6rem;
@@ -146,16 +146,16 @@
     border-radius: 999px;
     font-size: 0.84rem;
     font-weight: 600;
-    color: #29201a;
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    color: #36251a;
+    background: rgba(250, 243, 233, 0.82);
+    border: 1px solid rgba(255, 248, 238, 0.88);
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.9) inset,
-      0 4px 12px -4px rgba(154, 68, 18, 0.14);
+      0 1px 0 rgba(255, 250, 242, 0.85) inset,
+      0 4px 12px -4px rgba(132, 62, 18, 0.16);
     backdrop-filter: blur(8px);
 
     svg {
-      color: #5c4333;
+      color: #b25216;
       flex-shrink: 0;
     }
   }
@@ -167,12 +167,12 @@
   padding: 1rem 1.15rem;
   border-radius: 16px;
   text-align: left;
-  background: rgba(255, 252, 248, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.96);
+  background: rgba(250, 243, 233, 0.84);
+  border: 1px solid rgba(255, 248, 238, 0.9);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.95) inset,
-    0 10px 26px -10px rgba(154, 68, 18, 0.16),
-    0 2px 6px rgba(15, 23, 42, 0.04);
+    0 1px 0 rgba(255, 250, 242, 0.88) inset,
+    0 10px 26px -10px rgba(132, 62, 18, 0.18),
+    0 2px 6px rgba(68, 42, 20, 0.05);
   backdrop-filter: blur(10px);
 }
 
@@ -180,7 +180,7 @@
   display: block;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #1f1712;
+  color: #2b1c12;
   margin-bottom: 0.3rem;
 }
 
@@ -188,19 +188,19 @@
   margin: 0;
   font-size: 0.86rem;
   line-height: 1.5;
-  color: #4a3f37;
+  color: #523e30;
 }
 
-/* RIGHT WHITE FORM CARD */
+/* RIGHT SOFT-IVORY FORM CARD (minimalistic, warm, low-glare) */
 .auth-card {
-  background: #ffffff;
+  background: linear-gradient(180deg, #f9f4ec 0%, #f2ebe0 100%);
   border-radius: 22px;
-  border: 1px solid rgba(15, 23, 42, 0.075);
+  border: 1px solid rgba(68, 48, 32, 0.11);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.95) inset,
-    0 2px 4px rgba(15, 23, 42, 0.04),
-    0 14px 32px -12px rgba(15, 23, 42, 0.09),
-    0 30px 60px -28px rgba(15, 23, 42, 0.08);
+    0 1px 0 rgba(255, 250, 244, 0.85) inset,
+    0 2px 4px rgba(68, 42, 20, 0.05),
+    0 14px 32px -12px rgba(68, 42, 20, 0.11),
+    0 30px 58px -28px rgba(54, 34, 18, 0.11);
   padding: 1.65rem 2.75rem 2.15rem;
   display: flex;
   flex-direction: column;
@@ -225,14 +225,14 @@
   font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: -0.025em;
-  color: #111827;
+  color: #221912;
 
   img {
     width: 40px;
     height: 40px;
     border-radius: 11px;
     display: block;
-    box-shadow: 0 4px 10px -3px rgba(234, 88, 12, 0.22);
+    box-shadow: 0 4px 10px -3px rgba(196, 77, 14, 0.25);
   }
 }
 
@@ -249,13 +249,13 @@
   font-size: clamp(1.55rem, 2.2vw, 1.82rem);
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #111827;
+  color: #221912;
 }
 
 .auth-card-subtitle {
   margin: 0 0 1.4rem;
   font-size: 0.92rem;
-  color: #6b7280;
+  color: #6b594c;
 }
 
 /* ALERT */
@@ -303,7 +303,7 @@
   label {
     font-size: 0.84rem;
     font-weight: 600;
-    color: #1f2937;
+    color: #36281e;
   }
 
   input,
@@ -311,41 +311,41 @@
     width: 100%;
     height: 43px;
     padding: 0 0.88rem;
-    border: 1px solid #e2e5ea;
+    border: 1px solid #d5c8b7;
     border-radius: 10px;
-    background: #fcfcfd;
-    color: #111827;
+    background: #efe8dc;
+    color: #221912;
     font-size: 0.92rem;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) inset;
+    box-shadow: 0 1px 2px rgba(68, 42, 20, 0.05) inset;
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 
     &::placeholder {
-      color: #9ca3af;
+      color: #8f7e70;
     }
 
     &:hover:not(:disabled):not(:focus) {
-      border-color: #cbd2dc;
-      background: #ffffff;
+      border-color: #bfa993;
+      background: #f5efe6;
     }
 
     &:focus {
       outline: none;
-      background: #ffffff;
-      border-color: #f97316;
-      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16);
+      background: #fbf7f1;
+      border-color: #de6218;
+      box-shadow: 0 0 0 3px rgba(222, 98, 24, 0.16);
     }
 
     &[aria-invalid="true"] {
       border-color: var(--error-text);
 
       &:focus {
-        box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.12);
+        box-shadow: 0 0 0 3px rgba(150, 34, 30, 0.12);
       }
     }
 
     &:disabled {
-      background: #f3f4f6;
-      color: #6b7280;
+      background: #e5dac9;
+      color: #746254;
       cursor: not-allowed;
     }
   }
@@ -371,7 +371,7 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #6b7280;
+  color: #746254;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -379,12 +379,12 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 
   &:hover:not(:disabled) {
-    color: #111827;
-    background: #f3f4f6;
+    color: #221912;
+    background: rgba(68, 48, 32, 0.07);
   }
 
   &:focus-visible {
-    outline: 2px solid #f97316;
+    outline: 2px solid #de6218;
     outline-offset: 1px;
   }
 
@@ -410,7 +410,7 @@
 .auth-select-icon {
   position: absolute;
   left: 0.78rem;
-  color: #6b7280;
+  color: #746254;
   pointer-events: none;
   display: inline-flex;
 }
@@ -418,7 +418,7 @@
 .auth-select-chevron {
   position: absolute;
   right: 0.72rem;
-  color: #6b7280;
+  color: #746254;
   pointer-events: none;
   display: inline-flex;
 }
@@ -441,11 +441,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #f8f9fb;
-  border: 1px solid #e2e5ea;
+  background: #e7ddcd;
+  border: 1px solid #d5c8b7;
   border-right: none;
   border-radius: 10px 0 0 10px;
-  color: #6b7280;
+  color: #5e4d40;
   font-size: 0.94rem;
   font-weight: 600;
 }
@@ -458,7 +458,7 @@
 
 .auth-field-help {
   font-size: 0.78rem;
-  color: #6b7280;
+  color: #746254;
 }
 
 /* ROUNDED PILL DIET & ALLERGEN CHIPS */
@@ -471,7 +471,7 @@
   legend {
     font-size: 0.84rem;
     font-weight: 600;
-    color: #1f2937;
+    color: #36281e;
     margin-bottom: 0.45rem;
     padding: 0;
   }
@@ -490,14 +490,14 @@
   gap: 0.36rem;
   padding: 0.4rem 0.92rem;
   border-radius: 999px;
-  border: 1px solid #d9dee6;
-  background: #ffffff;
-  color: #374151;
+  border: 1px solid #d2c4b3;
+  background: #efe8dc;
+  color: #4d3e33;
   font-size: 0.83rem;
   font-weight: 500;
   cursor: pointer;
   user-select: none;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 1px 2px rgba(68, 42, 20, 0.04);
   transition:
     border-color 0.16s ease,
     background-color 0.16s ease,
@@ -515,30 +515,31 @@
   }
 
   &:hover {
-    border-color: #b8c0cc;
-    color: #111827;
+    border-color: #b7a28c;
+    background: #f6f0e6;
+    color: #221912;
     transform: translateY(-1px);
   }
 
   &:has(input:focus-visible) {
-    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
-    border-color: #f97316;
+    box-shadow: 0 0 0 3px rgba(222, 98, 24, 0.22);
+    border-color: #de6218;
   }
 
   &.is-selected {
-    border-color: #16a34a;
-    background: #effdf4;
-    color: #15803d;
+    border-color: #2d8650;
+    background: #dfeee2;
+    color: #196135;
     font-weight: 600;
-    box-shadow: 0 2px 8px -2px rgba(22, 163, 74, 0.24);
+    box-shadow: 0 2px 8px -2px rgba(31, 122, 68, 0.2);
   }
 
   &.is-selected-orange {
-    border-color: #ea580c;
-    background: #fff3e8;
-    color: #c2410c;
+    border-color: #d6651c;
+    background: #f6e0cc;
+    color: #9f3c0a;
     font-weight: 600;
-    box-shadow: 0 2px 8px -2px rgba(234, 88, 12, 0.22);
+    box-shadow: 0 2px 8px -2px rgba(206, 82, 16, 0.2);
   }
 }
 
@@ -549,7 +550,7 @@
   color: currentColor;
 }
 
-/* SUBMIT BUTTON WITH SHEEN HOVER */
+/* TERRACOTTA SPICE SUBMIT BUTTON WITH SHEEN HOVER */
 .auth-submit-btn {
   position: relative;
   overflow: hidden;
@@ -558,8 +559,8 @@
   height: 46px;
   border: none;
   border-radius: 11px;
-  background: linear-gradient(180deg, #fb8a24 0%, #ea6814 100%);
-  color: #ffffff;
+  background: linear-gradient(180deg, #ee782a 0%, #d85a14 100%);
+  color: #fffaf5;
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -569,9 +570,9 @@
   gap: 0.45rem;
   cursor: pointer;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.28) inset,
-    0 1px 2px rgba(154, 52, 18, 0.22),
-    0 10px 22px -6px rgba(234, 88, 12, 0.45);
+    0 1px 0 rgba(255, 244, 232, 0.3) inset,
+    0 1px 2px rgba(138, 48, 14, 0.24),
+    0 10px 22px -6px rgba(196, 77, 14, 0.42);
   transition:
     background 0.16s ease,
     transform 0.16s var(--ease-spring),
@@ -584,7 +585,7 @@
     background: linear-gradient(
       115deg,
       transparent 20%,
-      rgba(255, 255, 255, 0.28) 50%,
+      rgba(255, 248, 238, 0.26) 50%,
       transparent 80%
     );
     transform: translateX(-120%);
@@ -593,11 +594,11 @@
   }
 
   &:hover:not(:disabled) {
-    background: linear-gradient(180deg, #f97316 0%, #d9550c 100%);
+    background: linear-gradient(180deg, #e56a1e 0%, #bc450b 100%);
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.32) inset,
-      0 2px 4px rgba(154, 52, 18, 0.26),
-      0 14px 28px -6px rgba(194, 65, 12, 0.52);
+      0 1px 0 rgba(255, 246, 236, 0.34) inset,
+      0 2px 4px rgba(138, 48, 14, 0.28),
+      0 14px 28px -6px rgba(178, 62, 12, 0.48);
     transform: translateY(-1px);
 
     &::before {
@@ -610,7 +611,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #9a3412;
+    outline: 2px solid #8f3208;
     outline-offset: 2px;
   }
 
@@ -624,8 +625,8 @@
 .auth-btn-spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-top-color: #ffffff;
+  border: 2px solid rgba(255, 248, 240, 0.4);
+  border-top-color: #fffaf5;
   border-radius: 50%;
   animation: auth-spin 0.75s linear infinite;
 }
@@ -635,7 +636,7 @@
   margin: 1.15rem 0 0;
   text-align: center;
   font-size: 0.875rem;
-  color: #6b7280;
+  color: #6b594c;
 }
 
 .auth-switch-text--inline {
@@ -645,12 +646,12 @@
 }
 
 .auth-switch-link {
-  color: #ea580c;
+  color: #cc5211;
   font-weight: 600;
   transition: color 0.15s ease;
 
   &:hover {
-    color: #c2410c;
+    color: #9f3c0a;
     text-decoration: underline;
   }
 }

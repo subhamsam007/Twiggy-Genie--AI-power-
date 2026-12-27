@@ -9,21 +9,21 @@ export default function RecentOrdersCard() {
 
   return (
     <section className="twiggy-card twiggy-card-lift flex-1 p-5" aria-labelledby="recent-orders-heading">
-      <h2 id="recent-orders-heading" className="text-[16px] font-bold text-[#111827]">
+      <h2 id="recent-orders-heading" className="text-[16px] font-bold text-[#221912]">
         Recent Orders &amp; Favorites
       </h2>
 
       {displayOrders.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E5E7EB] bg-[#FAF9F7] px-4 py-8 text-center">
-          <ClipboardList className="h-7 w-7 text-[#9CA3AF]" strokeWidth={1.7} />
-          <p className="mt-2.5 text-[14px] font-semibold text-[#374151]">No orders yet</p>
-          <p className="mt-0.5 text-[12.5px] text-[#6B7280]">
+        <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#CFC2AF] bg-[#EFE7DA] px-4 py-8 text-center">
+          <ClipboardList className="h-7 w-7 text-[#8F7E70]" strokeWidth={1.7} />
+          <p className="mt-2.5 text-[14px] font-semibold text-[#4D3E33]">No orders yet</p>
+          <p className="mt-0.5 text-[12.5px] text-[#746254]">
             Add dishes from Explore Menus or ask Genie to place your first order.
           </p>
           <button
             type="button"
             onClick={() => setActiveTab("menus")}
-            className="mt-3 rounded-lg bg-[#FC8019] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#EA6F0A]"
+            className="mt-3 rounded-lg bg-[#DE6218] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#C95212]"
           >
             Explore Menus
           </button>
@@ -38,10 +38,10 @@ export default function RecentOrdersCard() {
               <div className="flex min-w-0 flex-1 items-center gap-3.5">
                 <DishThumbnail type={cuisineToThumb(order.cuisine)} />
                 <div className="min-w-0">
-                  <p className="truncate text-[14.5px] font-semibold text-[#111827]">
+                  <p className="truncate text-[14.5px] font-semibold text-[#221912]">
                     {order.restaurantName}
                   </p>
-                  <p className="truncate text-[13px] text-[#6B7280]">{order.itemSummary}</p>
+                  <p className="truncate text-[13px] text-[#746254]">{order.itemSummary}</p>
                 </div>
               </div>
 
@@ -49,23 +49,23 @@ export default function RecentOrdersCard() {
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                     order.status === "CANCELLED"
-                      ? "bg-rose-50 text-rose-700"
+                      ? "bg-[#F5DFDD] text-rose-700"
                       : order.status === "DELIVERED"
-                        ? "bg-emerald-50 text-[#16A34A]"
-                        : "bg-[#FFF3E8] text-[#C2410C]"
+                        ? "bg-[#E1EFE4] text-[#1F7A44]"
+                        : "bg-[#F5E2CE] text-[#A8400B]"
                   }`}
                 >
                   {order.status.replaceAll("_", " ")}
                 </span>
 
-                <span className="min-w-[46px] text-right text-[14px] font-semibold text-[#111827]">
+                <span className="min-w-[46px] text-right text-[14px] font-semibold text-[#221912]">
                   ₹{order.total}
                 </span>
 
                 <button
                   type="button"
                   onClick={() => reorderRecent(order)}
-                  className="rounded-lg border border-[#F8B884] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#C2410C] transition-colors hover:bg-[#FFF3E8]"
+                  className="rounded-lg border border-[#E2AE82] bg-[#F8F3EB] px-3.5 py-1.5 text-[13px] font-semibold text-[#A8400B] transition-colors hover:bg-[#F5E2CE]"
                 >
                   Reorder
                 </button>

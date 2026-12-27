@@ -1,54 +1,55 @@
 :root {
-  /* Deep, tactile materialistic palette */
-  --bg-page: #f1ede6;
-  --bg-surface: #ffffff;
-  --bg-surface-tinted: #fcfbf9;
-  --bg-subtle: #eae4da;
+  /* Warm Sandstone, Cream & Terracotta Linen palette (aesthetic, low-glare, tactile) */
+  --bg-page: #e8dfd2;
+  --bg-surface: #f8f3eb;
+  --bg-surface-elevated: #fbf7f1;
+  --bg-surface-tinted: #efe7da;
+  --bg-subtle: #e5dac9;
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-primary: #221912;
+  --text-secondary: #4d3e33;
+  --text-muted: #746254;
 
-  --border-color: rgba(15, 23, 42, 0.085);
-  --border-strong: rgba(15, 23, 42, 0.14);
-  --border-focus: #ea580c;
+  --border-color: rgba(68, 48, 32, 0.11);
+  --border-strong: rgba(68, 48, 32, 0.19);
+  --border-focus: #de6218;
 
-  --brand-orange: #ea580c;
-  --brand-orange-bright: #f97316;
-  --brand-orange-hover: #c2410c;
-  --brand-orange-soft: #fff2e6;
+  --brand-orange: #de6218;
+  --brand-orange-bright: #ef7629;
+  --brand-orange-hover: #c04a0d;
+  --brand-orange-soft: #f7e4d1;
 
-  --brand-green: #15803d;
-  --brand-green-soft: #ecfdf3;
+  --brand-green: #1f7a44;
+  --brand-green-soft: #e1efe4;
 
-  --error-text: #991b1b;
-  --error-bg: #fef2f2;
-  --error-border: #fecaca;
+  --error-text: #96221e;
+  --error-bg: #f8e4e2;
+  --error-border: #e6bab5;
 
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
 
-  /* Multi-layer realistic elevation shadows */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(15, 23, 42, 0.04);
+  /* Warm umber multi-layer elevation shadows */
+  --shadow-xs: 0 1px 2px rgba(68, 42, 20, 0.06), 0 2px 6px rgba(68, 42, 20, 0.05);
   --shadow-card:
-    0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 8px 20px -6px rgba(15, 23, 42, 0.08),
-    0 22px 44px -18px rgba(15, 23, 42, 0.07);
+    0 1px 0 rgba(255, 250, 244, 0.85) inset,
+    0 1px 2px rgba(68, 42, 20, 0.07),
+    0 8px 20px -6px rgba(68, 42, 20, 0.09),
+    0 22px 42px -18px rgba(54, 34, 18, 0.09);
   --shadow-card-hover:
-    0 1px 0 rgba(255, 255, 255, 0.95) inset,
-    0 2px 4px rgba(15, 23, 42, 0.06),
-    0 14px 30px -8px rgba(15, 23, 42, 0.12),
-    0 28px 54px -20px rgba(15, 23, 42, 0.12);
+    0 1px 0 rgba(255, 252, 247, 0.92) inset,
+    0 2px 5px rgba(68, 42, 20, 0.08),
+    0 14px 28px -8px rgba(68, 42, 20, 0.14),
+    0 28px 52px -20px rgba(54, 34, 18, 0.14);
   --shadow-orange:
-    0 1px 0 rgba(255, 255, 255, 0.28) inset,
-    0 1px 2px rgba(154, 52, 18, 0.22),
-    0 8px 20px -4px rgba(234, 88, 12, 0.42);
+    0 1px 0 rgba(255, 242, 228, 0.34) inset,
+    0 1px 2px rgba(138, 48, 14, 0.25),
+    0 8px 20px -4px rgba(206, 82, 16, 0.38);
   --shadow-orange-hover:
-    0 1px 0 rgba(255, 255, 255, 0.34) inset,
-    0 2px 4px rgba(154, 52, 18, 0.26),
-    0 12px 26px -4px rgba(194, 65, 12, 0.48);
+    0 1px 0 rgba(255, 246, 236, 0.4) inset,
+    0 2px 4px rgba(138, 48, 14, 0.3),
+    0 12px 26px -4px rgba(178, 62, 12, 0.45);
 
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -74,9 +75,9 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     background-color: var(--bg-page);
     background-image:
-      radial-gradient(ellipse 80% 55% at 15% 0%, rgba(234, 88, 12, 0.075), transparent 60%),
-      radial-gradient(ellipse 70% 50% at 95% 10%, rgba(21, 128, 61, 0.045), transparent 55%),
-      radial-gradient(ellipse 65% 50% at 50% 100%, rgba(15, 23, 42, 0.045), transparent 60%);
+      radial-gradient(ellipse 80% 55% at 12% 0%, rgba(226, 114, 42, 0.11), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 96% 8%, rgba(44, 122, 74, 0.065), transparent 55%),
+      radial-gradient(ellipse 68% 52% at 50% 100%, rgba(128, 92, 58, 0.1), transparent 62%);
     background-attachment: fixed;
     color: var(--text-primary);
     line-height: 1.5;
@@ -144,7 +145,7 @@
 .app-spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid rgba(234, 88, 12, 0.16);
+  border: 3px solid rgba(222, 98, 24, 0.18);
   border-top-color: var(--brand-orange);
   border-radius: 50%;
   animation: app-spin 0.72s linear infinite;
@@ -156,10 +157,10 @@
   }
 }
 
-/* Elevated materialistic card */
+/* Elevated soft-ivory materialistic card (less stark white, warm depth) */
 .twiggy-card {
   position: relative;
-  background: linear-gradient(180deg, #ffffff 0%, #fefdfc 100%);
+  background: linear-gradient(180deg, #faf5ed 0%, #f3ece2 100%);
   border: 1px solid var(--border-color);
   border-radius: 1.15rem;
   box-shadow: var(--shadow-card);
@@ -179,54 +180,63 @@
   transform: translateY(-2.5px);
 }
 
-/* Sidebar physical elevation */
+/* Grounded warm parchment sidebar */
 .twiggy-sidebar {
-  background: linear-gradient(180deg, #ffffff 0%, #fbfaf7 100%);
-  border-right: 1px solid rgba(15, 23, 42, 0.08);
+  background: linear-gradient(180deg, #f2e9dc 0%, #e9dece 100%);
+  border-right: 1px solid rgba(68, 48, 32, 0.11);
   box-shadow:
-    1px 0 0 rgba(255, 255, 255, 0.9) inset,
-    6px 0 28px -12px rgba(15, 23, 42, 0.1);
+    1px 0 0 rgba(255, 250, 242, 0.7) inset,
+    6px 0 28px -12px rgba(68, 42, 20, 0.12);
 }
 
 .twiggy-nav-active {
-  background: linear-gradient(135deg, #fff1e4 0%, #ffe6cf 100%) !important;
-  color: var(--brand-orange-hover) !important;
+  background: linear-gradient(135deg, #f6dcc4 0%, #f1ccaa 100%) !important;
+  color: #a93c08 !important;
+  border: 1px solid rgba(222, 98, 24, 0.18);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.75) inset,
-    0 4px 12px -4px rgba(234, 88, 12, 0.24);
+    0 1px 0 rgba(255, 246, 236, 0.72) inset,
+    0 4px 12px -4px rgba(196, 77, 14, 0.24);
 }
 
-/* Deeper material polish for primary Spice Orange buttons */
+/* Rich terracotta spice-orange primary CTAs */
 button[class*="bg-[#FC8019]"],
-button[class*="from-[#FC8019]"] {
+button[class*="from-[#FC8019]"],
+button[class*="bg-[#DE6218]"],
+button[class*="from-[#DE6218]"] {
   position: relative;
   overflow: hidden;
-  background-image: linear-gradient(180deg, #f97316 0%, #ea580c 100%) !important;
+  background-image: linear-gradient(180deg, #ef7a2c 0%, #d95b14 100%) !important;
   box-shadow: var(--shadow-orange) !important;
 }
 
 button[class*="bg-[#FC8019]"]:hover:not(:disabled),
-button[class*="from-[#FC8019]"]:hover:not(:disabled) {
-  background-image: linear-gradient(180deg, #fb7c24 0%, #c2410c 100%) !important;
+button[class*="from-[#FC8019]"]:hover:not(:disabled),
+button[class*="bg-[#DE6218]"]:hover:not(:disabled),
+button[class*="from-[#DE6218]"]:hover:not(:disabled) {
+  background-image: linear-gradient(180deg, #e76c1f 0%, #be470b 100%) !important;
   box-shadow: var(--shadow-orange-hover) !important;
   transform: translateY(-1.5px);
 }
 
 button[class*="bg-[#FC8019]"]:active:not(:disabled),
-button[class*="from-[#FC8019]"]:active:not(:disabled) {
+button[class*="from-[#FC8019]"]:active:not(:disabled),
+button[class*="bg-[#DE6218]"]:active:not(:disabled),
+button[class*="from-[#DE6218]"]:active:not(:disabled) {
   transform: translateY(0) scale(0.975);
 }
 
 /* Sheen sweep on hover for orange CTAs */
 button[class*="bg-[#FC8019]"]::after,
-button[class*="from-[#FC8019]"]::after {
+button[class*="from-[#FC8019]"]::after,
+button[class*="bg-[#DE6218]"]::after,
+button[class*="from-[#DE6218]"]::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
     115deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 248, 238, 0.24) 50%,
     transparent 80%
   );
   transform: translateX(-120%);
@@ -235,13 +245,16 @@ button[class*="from-[#FC8019]"]::after {
 }
 
 button[class*="bg-[#FC8019]"]:hover:not(:disabled)::after,
-button[class*="from-[#FC8019]"]:hover:not(:disabled)::after {
+button[class*="from-[#FC8019]"]:hover:not(:disabled)::after,
+button[class*="bg-[#DE6218]"]:hover:not(:disabled)::after,
+button[class*="from-[#DE6218]"]:hover:not(:disabled)::after {
   transform: translateX(120%);
 }
 
 /* Tactile lift on chips and secondary outlined buttons */
 .twiggy-chip,
 button[class*="rounded-full"][class*="border"]:not(:disabled):hover,
+button[class*="rounded-lg"][class*="border-[#E5B084]"]:not(:disabled):hover,
 button[class*="rounded-lg"][class*="border-[#F8B884]"]:not(:disabled):hover,
 button[class*="rounded-xl"][class*="border"]:not(:disabled):hover {
   transform: translateY(-1px);
@@ -253,9 +266,9 @@ button[class*="rounded-xl"][class*="border"]:not(:disabled):hover {
   position: relative;
   overflow: hidden;
   box-shadow:
-    0 2px 6px rgba(15, 23, 42, 0.14),
-    0 6px 14px -6px rgba(15, 23, 42, 0.22),
-    0 0 0 1px rgba(15, 23, 42, 0.08) inset;
+    0 2px 6px rgba(68, 42, 20, 0.14),
+    0 6px 14px -6px rgba(68, 42, 20, 0.22),
+    0 0 0 1px rgba(68, 42, 20, 0.08) inset;
 
   img {
     transition: transform 0.45s var(--ease-spring);
@@ -344,14 +357,14 @@ button[class*="rounded-xl"][class*="border"]:not(:disabled):hover {
 .twiggy-toast {
   animation: twiggy-toast-in 0.3s var(--ease-spring) both;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.1) inset,
-    0 14px 36px -8px rgba(15, 23, 42, 0.42);
+    0 1px 0 rgba(255, 248, 238, 0.1) inset,
+    0 14px 36px -8px rgba(42, 26, 14, 0.45);
 }
 
 /* Scrollbar polish */
 .twiggy-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.32) transparent;
+  scrollbar-color: rgba(116, 98, 84, 0.35) transparent;
 
   &::-webkit-scrollbar {
     width: 6px;
@@ -359,11 +372,11 @@ button[class*="rounded-xl"][class*="border"]:not(:disabled):hover {
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: rgba(100, 116, 139, 0.32);
+    background-color: rgba(116, 98, 84, 0.35);
     border-radius: 999px;
 
     &:hover {
-      background-color: rgba(71, 85, 105, 0.5);
+      background-color: rgba(89, 72, 58, 0.55);
     }
   }
 }

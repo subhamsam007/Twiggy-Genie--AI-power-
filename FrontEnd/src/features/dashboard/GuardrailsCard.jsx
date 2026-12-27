@@ -24,35 +24,35 @@ export default function GuardrailsCard() {
       aria-labelledby="guardrails-heading"
     >
       <div className="flex items-start gap-2">
-        <ShieldCheck className="mt-0.5 h-[19px] w-[19px] shrink-0 text-[#FC8019]" strokeWidth={2.2} />
-        <h2 id="guardrails-heading" className="text-[15.5px] font-bold leading-snug text-[#111827]">
+        <ShieldCheck className="mt-0.5 h-[19px] w-[19px] shrink-0 text-[#DE6218]" strokeWidth={2.2} />
+        <h2 id="guardrails-heading" className="text-[15.5px] font-bold leading-snug text-[#221912]">
           Safety &amp; Guardrails Active
         </h2>
       </div>
 
       <ul className="mt-4 space-y-3 text-[13.5px]">
         <li className="leading-snug">
-          <p className="text-[#111827]">
+          <p className="text-[#221912]">
             <strong className="font-semibold">Allergen Filter:</strong>{" "}
-            <span className="font-medium text-[#16A34A]">
+            <span className="font-medium text-[#1F7A44]">
               {allergens.length > 0 ? "Active" : "Standby"}
             </span>
           </p>
-          <p className="mt-0.5 text-[12.5px] text-[#6B7280]">
+          <p className="mt-0.5 text-[12.5px] text-[#746254]">
             {allergens.length > 0
               ? `(${formatList(allergens)} blocked)`
               : "(No allergens blocked)"}
           </p>
         </li>
 
-        <li className="text-[#111827]">
+        <li className="text-[#221912]">
           <strong className="font-semibold">Budget Check:</strong>{" "}
-          <span className="text-[#4B5563]">₹{userProfile.budget} limit</span>
+          <span className="text-[#59483C]">₹{userProfile.budget} limit</span>
         </li>
 
-        <li className="text-[#111827]">
+        <li className="text-[#221912]">
           <strong className="font-semibold">Diet Enforcement:</strong>{" "}
-          <span className="text-[#4B5563]">{dietInfo.strictLabel}</span>
+          <span className="text-[#59483C]">{dietInfo.strictLabel}</span>
         </li>
       </ul>
     </section>

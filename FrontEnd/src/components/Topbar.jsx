@@ -25,18 +25,18 @@ export default function Topbar({ onOpenSidebar }) {
           type="button"
           onClick={onOpenSidebar}
           aria-label="Open navigation menu"
-          className="mt-1 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#EAEAEA] bg-white text-[#111827] shadow-sm hover:bg-[#FAF9F7] lg:hidden"
+          className="mt-1 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#DDD2C2] bg-[#F8F3EB] text-[#221912] shadow-sm hover:bg-[#EFE7DA] lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
 
         <div>
-          <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-[#0F172A] sm:text-[28px]">
+          <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-[#221912] sm:text-[28px]">
             <span aria-hidden="true">👋</span> Welcome back, {firstName}
           </h1>
-          <p className="mt-1 max-w-[600px] text-[14px] leading-snug text-[#475569]">
+          <p className="mt-1 max-w-[600px] text-[14px] leading-snug text-[#59483C]">
             Order delicious food from top restaurants with{" "}
-            <strong className="font-semibold text-[#EA580C]">Twiggy Genie AI</strong> — diet-aware,
+            <strong className="font-semibold text-[#CC5211]">Twiggy Genie AI</strong> — diet-aware,
             allergen-safe &amp; budget-checked ordering powered by MCP.
           </p>
         </div>
@@ -44,13 +44,13 @@ export default function Topbar({ onOpenSidebar }) {
 
       <div className="flex items-center gap-2.5 sm:gap-3">
         {/* City Selector Pill */}
-        <label className="relative inline-flex cursor-pointer items-center rounded-xl border border-[#EAEAEA] bg-white px-3 py-2 text-[13.5px] font-medium text-[#111827] shadow-[0_1px_4px_rgba(17,24,39,0.03)] transition-colors hover:border-[#D4D4D4]">
-          <MapPin className="mr-1.5 h-4 w-4 text-[#6B7280]" strokeWidth={2} />
+        <label className="relative inline-flex cursor-pointer items-center rounded-xl border border-[#DDD2C2] bg-[#F8F3EB] px-3 py-2 text-[13.5px] font-medium text-[#221912] shadow-[0_1px_4px_rgba(17,24,39,0.03)] transition-colors hover:border-[#C8B9A3]">
+          <MapPin className="mr-1.5 h-4 w-4 text-[#746254]" strokeWidth={2} />
           <span className="sr-only">Select delivery city</span>
           <select
             value={selectedCity}
             onChange={(e) => setSelectedCity(e.target.value)}
-            className="cursor-pointer appearance-none bg-transparent pr-5 font-medium text-[#111827] focus:outline-none"
+            className="cursor-pointer appearance-none bg-transparent pr-5 font-medium text-[#221912] focus:outline-none"
           >
             {CITIES.map((city) => (
               <option key={city} value={city}>
@@ -59,7 +59,7 @@ export default function Topbar({ onOpenSidebar }) {
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#6B7280]"
+            className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#746254]"
             aria-hidden="true"
           />
         </label>
@@ -71,12 +71,12 @@ export default function Topbar({ onOpenSidebar }) {
             onClick={() => setNotifOpen((prev) => !prev)}
             aria-label={`Notifications (${unreadCount} unread)`}
             aria-expanded={notifOpen}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#EAEAEA] bg-white text-[#374151] shadow-[0_1px_4px_rgba(17,24,39,0.03)] transition-colors hover:bg-[#FAF9F7]"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#DDD2C2] bg-[#F8F3EB] text-[#4D3E33] shadow-[0_1px_4px_rgba(17,24,39,0.03)] transition-colors hover:bg-[#EFE7DA]"
           >
             <Bell className="h-[18px] w-[18px]" strokeWidth={1.9} />
             {unreadCount > 0 && (
               <span
-                className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FC8019] ring-2 ring-white"
+                className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#DE6218] ring-2 ring-[#F8F3EB]"
                 aria-hidden="true"
               />
             )}
@@ -92,15 +92,15 @@ export default function Topbar({ onOpenSidebar }) {
               <div
                 role="dialog"
                 aria-label="Notifications"
-                className="absolute right-0 z-40 mt-2 w-[310px] rounded-2xl border border-[#EAEAEA] bg-white p-3 shadow-xl"
+                className="absolute right-0 z-40 mt-2 w-[310px] rounded-2xl border border-[#DDD2C2] bg-[#F8F3EB] p-3 shadow-xl"
               >
                 <div className="flex items-center justify-between px-1 pb-2">
-                  <span className="text-[13.5px] font-bold text-[#111827]">Notifications</span>
+                  <span className="text-[13.5px] font-bold text-[#221912]">Notifications</span>
                   {unreadCount > 0 && (
                     <button
                       type="button"
                       onClick={markAllNotificationsRead}
-                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#FC8019] hover:underline"
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#DE6218] hover:underline"
                     >
                       <CheckCheck className="h-3.5 w-3.5" />
                       Mark all read
@@ -109,7 +109,7 @@ export default function Topbar({ onOpenSidebar }) {
                 </div>
                 <ul className="space-y-1.5">
                   {notifications.length === 0 ? (
-                    <li className="rounded-xl bg-[#FAF9F7] px-3 py-4 text-center text-[12.5px] text-[#6B7280]">
+                    <li className="rounded-xl bg-[#EFE7DA] px-3 py-4 text-center text-[12.5px] text-[#746254]">
                       No notifications yet.
                     </li>
                   ) : (
@@ -117,14 +117,14 @@ export default function Topbar({ onOpenSidebar }) {
                       <li
                         key={item.id}
                         className={`rounded-xl px-3 py-2.5 text-[12.5px] ${
-                          item.unread ? "bg-[#FFF7ED]" : "bg-[#FAF9F7]"
+                          item.unread ? "bg-[#F6E6D4]" : "bg-[#EFE7DA]"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#111827]">{item.title}</span>
-                          <span className="shrink-0 text-[11px] text-[#6B7280]">{item.time}</span>
+                          <span className="font-semibold text-[#221912]">{item.title}</span>
+                          <span className="shrink-0 text-[11px] text-[#746254]">{item.time}</span>
                         </div>
-                        <p className="mt-0.5 text-[#6B7280]">{item.detail}</p>
+                        <p className="mt-0.5 text-[#746254]">{item.detail}</p>
                       </li>
                     ))
                   )}
@@ -139,7 +139,7 @@ export default function Topbar({ onOpenSidebar }) {
           type="button"
           onClick={() => setActiveTab("settings")}
           aria-label="Open profile settings"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#1F2937] to-[#374151] text-[14px] font-bold text-white ring-2 ring-white shadow-sm transition-transform hover:scale-[1.03]"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#1F2937] to-[#374151] text-[14px] font-bold text-white ring-2 ring-[#F8F3EB] shadow-sm transition-transform hover:scale-[1.03]"
         >
           {initials}
         </button>
