@@ -381,14 +381,14 @@ export default function GenieChatPage() {
       {/* Chat Window */}
       <section className="twiggy-card flex h-[calc(100vh-150px)] min-h-[540px] flex-col overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#EAEAEA] px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3.5">
             <img
               src="/favicon.svg"
               alt="Twiggy Genie AI"
-              className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
+              className="h-14 w-14 shrink-0 rounded-2xl object-contain shadow-[0_6px_16px_-4px_rgba(234,88,12,0.28)]"
             />
             <div>
-              <h2 className="text-[15.5px] font-bold text-[#111827]">Twiggy Genie AI</h2>
+              <h2 className="text-[17px] font-extrabold text-[#0F172A]">Twiggy Genie AI</h2>
               <p className="text-[12px] font-medium text-[#16A34A]">
                 Gemini AI Active · {userProfile.city}
               </p>

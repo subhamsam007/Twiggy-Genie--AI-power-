@@ -51,24 +51,26 @@ export default function Sidebar({ mobileOpen, onClose }) {
 
       <aside
         aria-label="Primary navigation"
-        className={`twiggy-sidebar fixed inset-y-0 left-0 z-50 flex w-[238px] flex-col transition-transform duration-300 ease-out lg:static lg:translate-x-0 ${
+        className={`twiggy-sidebar fixed inset-y-0 left-0 z-50 flex w-[262px] flex-col transition-transform duration-300 ease-out lg:static lg:translate-x-0 ${
           mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
         {/* Brand */}
-        <div className="flex h-[76px] items-center justify-between px-5">
+        <div className="flex h-[94px] items-center justify-between px-4">
           <button
             type="button"
             onClick={() => selectTab("dashboard")}
-            className="flex items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC8019] rounded-xl"
+            className="flex items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC8019] rounded-2xl"
           >
             <img
               src="/favicon.svg"
               alt="Twiggy Genie AI"
-              className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
+              className="h-14 w-14 shrink-0 rounded-2xl object-contain shadow-[0_6px_16px_-4px_rgba(234,88,12,0.28)]"
             />
-            <span className="text-[15.5px] font-bold tracking-tight text-[#111827] whitespace-nowrap">
-              Twiggy Genie <span className="text-[#FC8019]">AI</span>
+            <span className="text-[16px] font-extrabold leading-tight tracking-tight text-[#0F172A]">
+              Twiggy
+              <br />
+              Genie <span className="text-[#EA580C]">AI</span>
             </span>
           </button>
 
