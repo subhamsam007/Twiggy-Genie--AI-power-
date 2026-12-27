@@ -31,8 +31,14 @@ export default function Topbar({ onOpenSidebar }) {
         </button>
 
         <div>
-          <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-[#221912] sm:text-[28px]">
-            <span aria-hidden="true">👋</span> Welcome back, {firstName}
+          <h1 className="flex items-center gap-2.5 text-[24px] font-extrabold leading-tight tracking-tight text-[#221912] sm:text-[28px]">
+            <img
+              src="/favicon.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-9 w-9 shrink-0 rounded-xl object-contain shadow-[0_4px_12px_-3px_rgba(234,110,32,0.28)] sm:h-10 sm:w-10"
+            />
+            <span>Welcome back, {firstName}</span>
           </h1>
           <p className="mt-1 max-w-[600px] text-[14px] leading-snug text-[#59483C]">
             Order delicious food from top restaurants with{" "}
@@ -116,9 +122,8 @@ export default function Topbar({ onOpenSidebar }) {
                     notifications.map((item) => (
                       <li
                         key={item.id}
-                        className={`rounded-xl px-3 py-2.5 text-[12.5px] ${
-                          item.unread ? "bg-[#FBF0E4]" : "bg-[#F5F1EB]"
-                        }`}
+                        className={`rounded-xl px-3 py-2.5 text-[12.5px] ${item.unread ? "bg-[#FBF0E4]" : "bg-[#F5F1EB]"
+                          }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-[#221912]">{item.title}</span>
