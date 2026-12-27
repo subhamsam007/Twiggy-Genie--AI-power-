@@ -23,7 +23,7 @@ export default function AskGenieBar() {
   };
 
   return (
-    <section className="twiggy-card p-5" aria-labelledby="ask-genie-heading">
+    <section className="twiggy-card twiggy-card-lift p-5" aria-labelledby="ask-genie-heading">
       <div className="flex items-center gap-2">
         <Sparkles className="h-[18px] w-[18px] text-[#FC8019]" strokeWidth={2.2} />
         <h2 id="ask-genie-heading" className="text-[16px] font-bold text-[#111827]">

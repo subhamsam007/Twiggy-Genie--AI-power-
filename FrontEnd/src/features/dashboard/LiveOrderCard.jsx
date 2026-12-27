@@ -25,7 +25,7 @@ export default function LiveOrderCard() {
   if (!liveOrder) {
     return (
       <section
-        className="twiggy-card flex flex-col justify-center p-5"
+        className="twiggy-card twiggy-card-lift flex flex-1 flex-col justify-center p-5"
         aria-labelledby="live-order-heading"
       >
         <h2 id="live-order-heading" className="text-[16px] font-bold text-[#111827]">
@@ -63,7 +63,7 @@ export default function LiveOrderCard() {
 
   return (
     <section
-      className="twiggy-card flex flex-col justify-between p-5"
+      className="twiggy-card twiggy-card-lift flex flex-1 flex-col justify-between p-5"
       aria-labelledby="live-order-heading"
     >
       <div>

@@ -1,13 +1,97 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="9" fill="#FFF1E6" />
-  <path
-    d="M21.4 10.6c-1.1-1.1-3-.9-4.5.3l-6.6 8.3c-.6.8-.5 1.9.2 2.5.6.5 1.6.5 2.2 0l8.3-6.6c1.2-1.5 1.5-3.4.4-4.5Z"
-    fill="#F97316"
-  />
-  <path
-    d="M20.5 7.5c-.8.4-1.3 1.4-1.1 2.4m3.4-.2c-.6.7-1.5 1-2.5.9m4.2 1.8c-.9.3-1.9.1-2.6-.6"
-    stroke="#16A34A"
-    stroke-width="1.8"
-    stroke-linecap="round"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <defs>
+    
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3E0" />
+      <stop offset="100%" stop-color="#FFE0B2" />
+    </linearGradient>
+    
+    <linearGradient id="carrotGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9800" />
+      <stop offset="100%" stop-color="#F57C00" />
+    </linearGradient>
+    
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#66BB6A" />
+      <stop offset="100%" stop-color="#388E3C" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect x="20" y="20" width="460" height="460" rx="110" fill="url(#bgGrad)" stroke="#FFCC80" stroke-width="8" />
+
+  
+  <path d="M90 110 L95 95 L100 110 L115 115 L100 120 L95 135 L90 120 L75 115 Z" fill="#FFB74D" />
+  <path d="M405 90 L409 79 L413 90 L424 94 L413 98 L409 109 L405 98 L394 94 Z" fill="#FF8A65" />
+  <circle cx="420" cy="140" r="6" fill="#FFD54F" />
+
+  
+  <g transform="rotate(-15 180 140)">
+    <ellipse cx="175" cy="125" rx="34" ry="82" fill="#FFFFFF" stroke="#3E2723" stroke-width="7" />
+    <ellipse cx="175" cy="130" rx="18" ry="56" fill="#FFAB91" />
+  </g>
+
+  
+  <g transform="rotate(15 320 140)">
+    <ellipse cx="325" cy="125" rx="34" ry="82" fill="#FFFFFF" stroke="#3E2723" stroke-width="7" />
+    <ellipse cx="325" cy="130" rx="18" ry="56" fill="#FFAB91" />
+  </g>
+
+  
+  <ellipse cx="250" cy="275" rx="125" ry="108" fill="#FFFFFF" stroke="#3E2723" stroke-width="8" />
+
+  
+  <path d="M232 172 Q245 148 256 170 Q268 152 274 173" fill="#FFFFFF" stroke="#3E2723" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <ellipse cx="168" cy="292" rx="22" ry="13" fill="#FFCDD2" opacity="0.9" />
+  <ellipse cx="332" cy="292" rx="22" ry="13" fill="#FFCDD2" opacity="0.9" />
+
+  
+  <ellipse cx="195" cy="245" rx="28" ry="33" fill="#3E2723" />
+  <circle cx="186" cy="232" r="11" fill="#FFFFFF" />
+  <circle cx="206" cy="256" r="5.5" fill="#FFFFFF" />
+  
+  <path d="M174 202 Q195 190 212 204" fill="none" stroke="#3E2723" stroke-width="5" stroke-linecap="round" />
+
+  
+  <ellipse cx="305" cy="245" rx="28" ry="33" fill="#3E2723" />
+  <circle cx="296" cy="232" r="11" fill="#FFFFFF" />
+  <circle cx="316" cy="256" r="5.5" fill="#FFFFFF" />
+  
+  <path d="M288 204 Q305 190 326 202" fill="none" stroke="#3E2723" stroke-width="5" stroke-linecap="round" />
+
+  
+  <path d="M240 272 Q250 264 260 272 Q250 284 240 272 Z" fill="#FF8A80" stroke="#3E2723" stroke-width="4" stroke-linejoin="round" />
+
+  
+  <path d="M210 292 Q250 360 290 292 Q250 302 210 292 Z" fill="#D84315" stroke="#3E2723" stroke-width="6" stroke-linejoin="round" />
+  
+  <path d="M226 322 Q250 308 274 322 Q250 340 226 322 Z" fill="#FF8A80" />
+  
+  <rect x="236" y="294" width="13" height="16" rx="3" fill="#FFFFFF" stroke="#3E2723" stroke-width="3.5" />
+  <rect x="251" y="294" width="13" height="16" rx="3" fill="#FFFFFF" stroke="#3E2723" stroke-width="3.5" />
+
+  
+  <g transform="rotate(32 300 345)">
+    
+    <path d="M358 312 Q390 275 405 295 Q388 312 365 318 Z" fill="url(#leafGrad)" stroke="#3E2723" stroke-width="5" stroke-linejoin="round" />
+    <path d="M362 320 Q412 305 415 325 Q390 335 365 326 Z" fill="url(#leafGrad)" stroke="#3E2723" stroke-width="5" stroke-linejoin="round" />
+    <path d="M358 326 Q395 345 388 362 Q368 350 356 330 Z" fill="url(#leafGrad)" stroke="#3E2723" stroke-width="5" stroke-linejoin="round" />
+    
+    
+    <path d="M255 318 Q262 310 270 318 Q276 308 286 312 L360 312 Q374 328 360 344 L286 344 Q270 346 255 318 Z" fill="url(#carrotGrad)" stroke="#3E2723" stroke-width="6" stroke-linejoin="round" />
+    
+    <path d="M300 322 L318 322" stroke="#E65100" stroke-width="4" stroke-linecap="round" />
+    <path d="M332 332 L348 332" stroke="#E65100" stroke-width="4" stroke-linecap="round" />
+    <path d="M312 336 L322 336" stroke="#E65100" stroke-width="4" stroke-linecap="round" />
+  </g>
+
+  
+  <ellipse cx="195" cy="365" rx="26" ry="20" transform="rotate(-15 195 365)" fill="#FFFFFF" stroke="#3E2723" stroke-width="6" />
+  <path d="M188 360 L190 374 M199 359 L201 373" stroke="#3E2723" stroke-width="4" stroke-linecap="round" />
+
+  
+  <ellipse cx="298" cy="362" rx="25" ry="20" transform="rotate(20 298 362)" fill="#FFFFFF" stroke="#3E2723" stroke-width="6" />
+  <path d="M291 356 L289 370 M302 357 L300 371" stroke="#3E2723" stroke-width="4" stroke-linecap="round" />
 </svg>

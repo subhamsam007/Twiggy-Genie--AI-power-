@@ -7,7 +7,7 @@ export default function CartSummaryCard() {
 
   return (
     <section
-      className="twiggy-card flex flex-col justify-between p-5"
+      className="twiggy-card twiggy-card-lift flex flex-1 flex-col justify-between p-5"
       aria-labelledby="cart-summary-heading"
     >
       <div>

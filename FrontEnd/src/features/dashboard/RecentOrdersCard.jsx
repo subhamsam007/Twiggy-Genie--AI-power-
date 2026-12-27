@@ -8,7 +8,7 @@ export default function RecentOrdersCard() {
   const displayOrders = recentOrders.slice(0, 3);
 
   return (
-    <section className="twiggy-card p-5" aria-labelledby="recent-orders-heading">
+    <section className="twiggy-card twiggy-card-lift flex-1 p-5" aria-labelledby="recent-orders-heading">
       <h2 id="recent-orders-heading" className="text-[16px] font-bold text-[#111827]">
         Recent Orders &amp; Favorites
       </h2>

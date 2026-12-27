@@ -454,7 +454,7 @@ export default function GenieChatPage() {
             return (
               <div
                 key={msg.id}
-                className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
+                className={`twiggy-msg-enter flex flex-col ${isUser ? "items-end" : "items-start"}`}
               >
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 text-[13.5px] leading-relaxed ${isUser

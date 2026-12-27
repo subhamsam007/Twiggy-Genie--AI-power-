@@ -59,7 +59,7 @@ export default function DietProfileCard() {
   };
 
   return (
-    <section className="twiggy-card flex h-full flex-col p-5" aria-labelledby="diet-profile-heading">
+    <section className="twiggy-card twiggy-card-lift flex h-full flex-col p-5" aria-labelledby="diet-profile-heading">
       <div className="flex items-center gap-2">
         <Shield className="h-[18px] w-[18px] text-[#FC8019]" strokeWidth={2.2} />
         <h2 id="diet-profile-heading" className="text-[16px] font-bold text-[#111827]">

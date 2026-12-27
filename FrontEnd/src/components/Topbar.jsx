@@ -31,11 +31,13 @@ export default function Topbar({ onOpenSidebar }) {
         </button>
 
         <div>
-          <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-[#111827] sm:text-[28px]">
+          <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-[#0F172A] sm:text-[28px]">
             <span aria-hidden="true">👋</span> Welcome back, {firstName}
           </h1>
-          <p className="mt-0.5 text-[14px] text-[#6B7280]">
-            Your AI assistant is ready to order safely.
+          <p className="mt-1 max-w-[600px] text-[14px] leading-snug text-[#475569]">
+            Order delicious food from top restaurants with{" "}
+            <strong className="font-semibold text-[#EA580C]">Twiggy Genie AI</strong> — diet-aware,
+            allergen-safe &amp; budget-checked ordering powered by MCP.
           </p>
         </div>
       </div>

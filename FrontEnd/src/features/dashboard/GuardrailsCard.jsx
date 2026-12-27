@@ -20,7 +20,7 @@ export default function GuardrailsCard() {
 
   return (
     <section
-      className="twiggy-card flex flex-col justify-between p-5"
+      className="twiggy-card twiggy-card-lift flex flex-1 flex-col justify-between p-5"
       aria-labelledby="guardrails-heading"
     >
       <div className="flex items-start gap-2">

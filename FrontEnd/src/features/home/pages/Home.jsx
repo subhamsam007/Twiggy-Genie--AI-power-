@@ -256,14 +256,14 @@ function DashboardShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[#FAF9F7] text-[#111827]">
+    <div className="flex min-h-screen text-[#0F172A]">
       <Sidebar mobileOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-5 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1340px] flex-1 px-4 py-6 sm:px-7 lg:px-9">
           <Topbar onOpenSidebar={() => setSidebarOpen(true)} />
 
-          <main>
+          <main key={activeTab} className="twiggy-tab-stage">
             {activeTab === "dashboard" && <DashboardPage />}
             {activeTab === "menus" && <ExploreMenusPage />}
             {activeTab === "chat" && <GenieChatPage />}
@@ -279,7 +279,7 @@ function DashboardShell() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-[#EAEAEA] bg-[#111827] px-4 py-2.5 text-[13px] font-medium text-white shadow-xl"
+          className="twiggy-toast fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[#0F172A] px-4 py-3 text-[13px] font-medium text-white"
         >
           {toast.tone === "error" ? (
             <AlertCircle className="h-4 w-4 text-rose-400" />

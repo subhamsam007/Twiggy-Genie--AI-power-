@@ -51,7 +51,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
 
       <aside
         aria-label="Primary navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[232px] flex-col border-r border-[#EAEAEA] bg-white transition-transform duration-200 ease-out lg:static lg:translate-x-0 ${
+        className={`twiggy-sidebar fixed inset-y-0 left-0 z-50 flex w-[238px] flex-col transition-transform duration-300 ease-out lg:static lg:translate-x-0 ${
           mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
@@ -96,8 +96,8 @@ export default function Sidebar({ mobileOpen, onClose }) {
                 aria-current={isActive ? "page" : undefined}
                 className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition-all ${
                   isActive
-                    ? "bg-[#FFF3E8] text-[#FC8019] font-semibold"
-                    : "text-[#4B5563] hover:bg-[#FAF9F7] hover:text-[#111827]"
+                    ? "twiggy-nav-active font-semibold"
+                    : "text-[#475569] hover:translate-x-0.5 hover:bg-[#F3EFE9] hover:text-[#0F172A]"
                 }`}
               >
                 <span className="flex items-center gap-3">
