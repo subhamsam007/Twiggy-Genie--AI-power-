@@ -192,12 +192,25 @@ The sections below follow the full lifecycle of a user session from authenticati
 - Google Gemini API key
 
 ### 1. Configure Environment Variables
-Create `Backend/.env` (gitignored):
+Copy the provided example templates and fill in your real values (`.env` files are gitignored):
+
+```bash
+cp Backend/.env.example Backend/.env
+cp FrontEnd/.env.example FrontEnd/.env   # Optional locally (Vite proxies /api -> localhost:4000)
+```
+
+`Backend/.env.example`:
 ```env
 PORT=4000
-MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/india_open_ai
-JWT_SECRET=<strong-random-64-byte-hex-secret>
-GOOGLE_GENAI_API_KEY=<your-gemini-api-key>
+NODE_ENV=development
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>
+JWT_SECRET=<generate-a-strong-random-64-byte-hex-secret>
+GOOGLE_GENAI_API_KEY=<your-google-gemini-api-key>
+```
+
+`FrontEnd/.env.example`:
+```env
+VITE_API_URL=https://twiggy-genie-backend-gzo6.onrender.com
 ```
 
 ### 2. Start the Backend
@@ -326,3 +339,37 @@ Results from running `npm run eval` (`Backend/src/scripts/runEvals.js`) across *
 
 - **Reliability iteration:** The initial run hit `3/25 (12%)` due to Gemini Free Tier `429 RESOURCE_EXHAUSTED` (15 RPM) limits and redundant restaurant search loops. Adding `generateWithRetry()` with backoff, 6-second pacing, `MAX_TOOL_ROUNDS = 8`, and a single-search prompt constraint lifted accuracy to **`23/25 (92%)`**.
 - **Remaining 2 cases:** `#1` (`₹272` + `₹25` delivery + `₹14` GST = `₹311 > ₹300`) and `#14` (`₹341` + `₹0` delivery + `₹17` GST = `₹358 > ₹350`). Details and mitigation plan are documented in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+---
+
+## Test Logins & Access
+
+No hardcoded shared password is committed to the repository. You can test cleanly in two ways:
+
+1. **Web App (Fresh User):** Open https://twiggy-genie-ai-gamma.vercel.app/register and create an account with your preferred city, diet (`veg`, `jain`, `eggetarian`, `nonveg`), allergens, and budget. Sessions persist via both `HttpOnly` cookie and Bearer token fallback so refreshes and mobile Back navigation stay signed in.
+2. **Programmatic / MCP Clients:** Call `POST https://twiggy-genie-backend-gzo6.onrender.com/api/eval/token` with `{ "diet", "allergens", "city", "budget" }` to provision an isolated user and receive a fresh Bearer JWT usable on `/mcp` and protected API routes.
+
+---
+
+## Feature Status
+
+| Area | Status | Notes |
+| :--- | :---: | :--- |
+| Authentication, Profiles & Per-User Isolation | ✅ Done | Register, login, logout (TTL token blacklist), cookie + Bearer fallback, profile updates |
+| Commerce API & Exact Dataset ETA | ✅ Done | 120 restaurants, 3,000 dishes, filters, `prep_minutes` + Haversine travel ETA, closed-restaurant blocking |
+| Cart, Two-Step Order Confirmation & Lifecycle | ✅ Done | Single-use 10-min `CNF-XXXXX` confirmations, `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`, cancellation |
+| Remote Streamable HTTP MCP Server (`/mcp`) | ✅ Done | 9 Zod-typed tools, stateless per-user isolation, shared with in-app agent via `InMemoryTransport` |
+| Genie AI Chat & Streaming | ✅ Done | Multi-turn tool calling, clarifying questions, preview-before-order, SSE token/tool streaming, persistent history |
+| Server-Side Guardrails | ✅ Done | Allergen alias blocking, diet enforcement, `> ₹2,000` confirmation gate, input injection gate, `R023` text sanitization |
+| Real-Time Tracking & Preference Memory | ✅ Done | SSE order updates pushed to chat + dashboard countdown, past-order `"Your usual"` memory |
+| Automated Tests & Evaluation Script | ✅ Done | `npm test` passes; `npm run eval` reports `23/25 (92%)` with zero safety violations |
+| Voice, Hinglish, Weather & Group Orders | ✅ Done | Continuous `en-IN`/`hi-IN` speech-to-text (review before send), Hinglish hints, Open-Meteo banner, `/group/:code` |
+| All-Inclusive Budget Margin (GST + Delivery) | ⏳ Next | Deduct estimated fee + 5% GST when setting `max_price` to resolve the 2 remaining eval edge cases |
+
+---
+
+## AI Usage Log
+
+- **Runtime AI Model:** Google Gemini **`gemini-3.5-flash-lite`** via **`@google/genai`** (`^3.12.0`), used for Genie natural-language ordering, tool calling against the shared MCP server, SSE streaming, and automated intent evaluation (`npm run eval`).
+- **Development Assistance:** Antigravity (AI coding assistant) was used during development to scaffold modular components, refine UI styling and accessibility, write automated test and evaluation scripts, diagnose deployment issues (cross-domain cookies, Bearer fallback, mobile Back history, Gemini `429` retry handling), and draft documentation.
+- **Human Verification:** All datasets, environment secrets, MongoDB Atlas configuration, live Vercel/Render deployments, MCP tests, and evaluation outputs (`Backend/eval-results.json`) were configured, executed, and verified by the author.
