@@ -289,46 +289,46 @@
     0 4px 12px -4px rgba(214, 92, 20, 0.2);
 }
 
-/* Warm lively spice-orange primary CTAs */
-button[class*="bg-[#FC8019]"],
-button[class*="from-[#FC8019]"],
-button[class*="bg-[#DE6218]"],
-button[class*="from-[#DE6218]"],
-button[class*="bg-[#EA6E20]"],
-button[class*="from-[#EA6E20]"] {
+/* Warm lively spice-orange primary CTAs (only solid buttons, never outlined hover:bg-* buttons) */
+button[class*="bg-[#FC8019]"]:not([class*="hover:bg-[#FC8019]"]):not([class*="text-[#"]),
+button[class*="from-[#FC8019]"]:not([class*="hover:from-[#FC8019]"]):not([class*="text-[#"]),
+button[class*="bg-[#DE6218]"]:not([class*="hover:bg-[#DE6218]"]):not([class*="text-[#"]),
+button[class*="from-[#DE6218]"]:not([class*="hover:from-[#DE6218]"]):not([class*="text-[#"]),
+button[class*="bg-[#EA6E20]"]:not([class*="hover:bg-[#EA6E20]"]):not([class*="text-[#"]),
+button[class*="from-[#EA6E20]"]:not([class*="hover:from-[#EA6E20]"]):not([class*="text-[#"]) {
   position: relative;
   overflow: hidden;
   background-image: linear-gradient(180deg, #f68534 0%, #e4661a 100%) !important;
   box-shadow: var(--shadow-orange) !important;
 }
 
-button[class*="bg-[#FC8019]"]:hover:not(:disabled),
-button[class*="from-[#FC8019]"]:hover:not(:disabled),
-button[class*="bg-[#DE6218]"]:hover:not(:disabled),
-button[class*="from-[#DE6218]"]:hover:not(:disabled),
-button[class*="bg-[#EA6E20]"]:hover:not(:disabled),
-button[class*="from-[#EA6E20]"]:hover:not(:disabled) {
+button[class*="bg-[#FC8019]"]:not([class*="hover:bg-[#FC8019]"]):not([class*="text-[#"]):hover:not(:disabled),
+button[class*="from-[#FC8019]"]:not([class*="hover:from-[#FC8019]"]):not([class*="text-[#"]):hover:not(:disabled),
+button[class*="bg-[#DE6218]"]:not([class*="hover:bg-[#DE6218]"]):not([class*="text-[#"]):hover:not(:disabled),
+button[class*="from-[#DE6218]"]:not([class*="hover:from-[#DE6218]"]):not([class*="text-[#"]):hover:not(:disabled),
+button[class*="bg-[#EA6E20]"]:not([class*="hover:bg-[#EA6E20]"]):not([class*="text-[#"]):hover:not(:disabled),
+button[class*="from-[#EA6E20]"]:not([class*="hover:from-[#EA6E20]"]):not([class*="text-[#"]):hover:not(:disabled) {
   background-image: linear-gradient(180deg, #ee7826 0%, #cb520e 100%) !important;
   box-shadow: var(--shadow-orange-hover) !important;
   transform: translateY(-1.5px);
 }
 
-button[class*="bg-[#FC8019]"]:active:not(:disabled),
-button[class*="from-[#FC8019]"]:active:not(:disabled),
-button[class*="bg-[#DE6218]"]:active:not(:disabled),
-button[class*="from-[#DE6218]"]:active:not(:disabled),
-button[class*="bg-[#EA6E20]"]:active:not(:disabled),
-button[class*="from-[#EA6E20]"]:active:not(:disabled) {
+button[class*="bg-[#FC8019]"]:not([class*="hover:bg-[#FC8019]"]):not([class*="text-[#"]):active:not(:disabled),
+button[class*="from-[#FC8019]"]:not([class*="hover:from-[#FC8019]"]):not([class*="text-[#"]):active:not(:disabled),
+button[class*="bg-[#DE6218]"]:not([class*="hover:bg-[#DE6218]"]):not([class*="text-[#"]):active:not(:disabled),
+button[class*="from-[#DE6218]"]:not([class*="hover:from-[#DE6218]"]):not([class*="text-[#"]):active:not(:disabled),
+button[class*="bg-[#EA6E20]"]:not([class*="hover:bg-[#EA6E20]"]):not([class*="text-[#"]):active:not(:disabled),
+button[class*="from-[#EA6E20]"]:not([class*="hover:from-[#EA6E20]"]):not([class*="text-[#"]):active:not(:disabled) {
   transform: translateY(0) scale(0.975);
 }
 
 /* Sheen sweep on hover for orange CTAs */
-button[class*="bg-[#FC8019]"]::after,
-button[class*="from-[#FC8019]"]::after,
-button[class*="bg-[#DE6218]"]::after,
-button[class*="from-[#DE6218]"]::after,
-button[class*="bg-[#EA6E20]"]::after,
-button[class*="from-[#EA6E20]"]::after {
+button[class*="bg-[#FC8019]"]:not([class*="hover:bg-[#FC8019]"]):not([class*="text-[#"])::after,
+button[class*="from-[#FC8019]"]:not([class*="hover:from-[#FC8019]"]):not([class*="text-[#"])::after,
+button[class*="bg-[#DE6218]"]:not([class*="hover:bg-[#DE6218]"]):not([class*="text-[#"])::after,
+button[class*="from-[#DE6218]"]:not([class*="hover:from-[#DE6218]"]):not([class*="text-[#"])::after,
+button[class*="bg-[#EA6E20]"]:not([class*="hover:bg-[#EA6E20]"]):not([class*="text-[#"])::after,
+button[class*="from-[#EA6E20]"]:not([class*="hover:from-[#EA6E20]"]):not([class*="text-[#"])::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -343,12 +343,12 @@ button[class*="from-[#EA6E20]"]::after {
   pointer-events: none;
 }
 
-button[class*="bg-[#FC8019]"]:hover:not(:disabled)::after,
-button[class*="from-[#FC8019]"]:hover:not(:disabled)::after,
-button[class*="bg-[#DE6218]"]:hover:not(:disabled)::after,
-button[class*="from-[#DE6218]"]:hover:not(:disabled)::after,
-button[class*="bg-[#EA6E20]"]:hover:not(:disabled)::after,
-button[class*="from-[#EA6E20]"]:hover:not(:disabled)::after {
+button[class*="bg-[#FC8019]"]:not([class*="hover:bg-[#FC8019]"]):not([class*="text-[#"]):hover:not(:disabled)::after,
+button[class*="from-[#FC8019]"]:not([class*="hover:from-[#FC8019]"]):not([class*="text-[#"]):hover:not(:disabled)::after,
+button[class*="bg-[#DE6218]"]:not([class*="hover:bg-[#DE6218]"]):not([class*="text-[#"]):hover:not(:disabled)::after,
+button[class*="from-[#DE6218]"]:not([class*="hover:from-[#DE6218]"]):not([class*="text-[#"]):hover:not(:disabled)::after,
+button[class*="bg-[#EA6E20]"]:not([class*="hover:bg-[#EA6E20]"]):not([class*="text-[#"]):hover:not(:disabled)::after,
+button[class*="from-[#EA6E20]"]:not([class*="hover:from-[#EA6E20]"]):not([class*="text-[#"]):hover:not(:disabled)::after {
   transform: translateX(120%);
 }
 

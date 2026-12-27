@@ -243,7 +243,7 @@ export default function ExploreMenusPage() {
             <button
               type="button"
               onClick={() => addToCart(dish, 1)}
-              className="group/btn inline-flex items-center gap-1 rounded-lg border border-[#EA6E20] bg-[#FDFBF8] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#EA6E20] transition-all hover:-translate-y-0.5 hover:bg-[#EA6E20] hover:text-white hover:shadow-sm"
+              className="group/btn inline-flex items-center gap-1 rounded-lg bg-[#EA6E20] px-3.5 py-1.5 text-[12.5px] font-semibold text-white transition-all"
             >
               <Plus className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:rotate-90" />
               Add to Cart
