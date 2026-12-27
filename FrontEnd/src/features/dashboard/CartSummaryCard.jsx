@@ -16,7 +16,7 @@ export default function CartSummaryCard() {
         </h2>
 
         {cartItems.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-[#CFC2AF] bg-[#EFE7DA] px-4 py-7 text-center">
+          <div className="mt-4 rounded-xl border border-dashed border-[#DDD5C9] bg-[#F5F1EB] px-4 py-7 text-center">
             <p className="text-[13.5px] font-medium text-[#59483C]">Your cart is empty.</p>
             <p className="mt-0.5 text-[12px] text-[#746254]">
               Only items you add will show up here.
@@ -24,7 +24,7 @@ export default function CartSummaryCard() {
             <button
               type="button"
               onClick={() => setActiveTab("menus")}
-              className="mt-2.5 text-[13px] font-semibold text-[#DE6218] hover:underline"
+              className="mt-2.5 text-[13px] font-semibold text-[#EA6E20] hover:underline"
             >
               Browse restaurants →
             </button>
@@ -32,7 +32,7 @@ export default function CartSummaryCard() {
         ) : (
           <>
             <div className="mt-3 flex items-center gap-2.5">
-              <span className="rounded-md bg-[#F5E2CE] px-2 py-0.5 text-[12px] font-semibold text-[#9C4E0E]">
+              <span className="rounded-md bg-[#FAECE0] px-2 py-0.5 text-[12px] font-semibold text-[#A85610]">
                 {cartCount} {cartCount === 1 ? "item" : "items"}
               </span>
               <span className="truncate text-[14px] font-semibold text-[#221912]">
@@ -63,7 +63,7 @@ export default function CartSummaryCard() {
               )}
             </ul>
 
-            <div className="mt-4 flex items-center justify-between border-t border-[#DDD2C2] pt-3.5 text-[15px] font-bold text-[#221912]">
+            <div className="mt-4 flex items-center justify-between border-t border-[#E8E1D7] pt-3.5 text-[15px] font-bold text-[#221912]">
               <span>Total</span>
               <span>₹{guardrails.subtotal}</span>
             </div>

@@ -70,7 +70,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
             <span className="text-[16px] font-extrabold leading-tight tracking-tight text-[#221912]">
               Twiggy
               <br />
-              Genie <span className="text-[#CC5211]">AI</span>
+              Genie <span className="text-[#D95D14]">AI</span>
             </span>
           </button>
 
@@ -78,7 +78,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#746254] hover:bg-[#E7DDCD] lg:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#746254] hover:bg-[#F0EBE3] lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -99,13 +99,13 @@ export default function Sidebar({ mobileOpen, onClose }) {
                 className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition-all ${
                   isActive
                     ? "twiggy-nav-active font-semibold"
-                    : "text-[#59483C] hover:translate-x-0.5 hover:bg-[#E7DDCD] hover:text-[#221912]"
+                    : "text-[#59483C] hover:translate-x-0.5 hover:bg-[#F0EBE3] hover:text-[#221912]"
                 }`}
               >
                 <span className="flex items-center gap-3">
                   <Icon
                     className={`h-[18px] w-[18px] transition-colors ${
-                      isActive ? "text-[#DE6218]" : "text-[#746254] group-hover:text-[#221912]"
+                      isActive ? "text-[#EA6E20]" : "text-[#746254] group-hover:text-[#221912]"
                     }`}
                     strokeWidth={isActive ? 2.2 : 1.85}
                   />
@@ -116,8 +116,8 @@ export default function Sidebar({ mobileOpen, onClose }) {
                   <span
                     className={`inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
                       isActive
-                        ? "bg-[#DE6218] text-white"
-                        : "bg-[#F5E2CE] text-[#A8400B]"
+                        ? "bg-[#EA6E20] text-white"
+                        : "bg-[#FAECE0] text-[#B84A0C]"
                     }`}
                   >
                     {badgeValue}
@@ -129,7 +129,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
         </nav>
 
         {/* User Footer */}
-        <div className="border-t border-[#DDD2C2] p-4">
+        <div className="border-t border-[#E8E1D7] p-4">
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
@@ -139,7 +139,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
               <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1F2937] text-sm font-bold text-white">
                 {initials}
                 <span
-                  className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#1F7A44]"
+                  className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#1E8248]"
                   aria-hidden="true"
                 />
               </span>
@@ -153,7 +153,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
               onClick={onLogout}
               title="Log out"
               aria-label="Log out"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#746254] transition-colors hover:bg-[#F5DFDD] hover:text-rose-600"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#746254] transition-colors hover:bg-[#FBEAE8] hover:text-rose-600"
             >
               <LogOut className="h-4 w-4" />
             </button>

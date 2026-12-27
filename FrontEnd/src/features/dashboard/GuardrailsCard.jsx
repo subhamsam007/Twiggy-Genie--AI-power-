@@ -24,7 +24,7 @@ export default function GuardrailsCard() {
       aria-labelledby="guardrails-heading"
     >
       <div className="flex items-start gap-2">
-        <ShieldCheck className="mt-0.5 h-[19px] w-[19px] shrink-0 text-[#DE6218]" strokeWidth={2.2} />
+        <ShieldCheck className="mt-0.5 h-[19px] w-[19px] shrink-0 text-[#EA6E20]" strokeWidth={2.2} />
         <h2 id="guardrails-heading" className="text-[15.5px] font-bold leading-snug text-[#221912]">
           Safety &amp; Guardrails Active
         </h2>
@@ -34,7 +34,7 @@ export default function GuardrailsCard() {
         <li className="leading-snug">
           <p className="text-[#221912]">
             <strong className="font-semibold">Allergen Filter:</strong>{" "}
-            <span className="font-medium text-[#1F7A44]">
+            <span className="font-medium text-[#1E8248]">
               {allergens.length > 0 ? "Active" : "Standby"}
             </span>
           </p>

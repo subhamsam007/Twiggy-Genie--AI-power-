@@ -380,7 +380,7 @@ export default function GenieChatPage() {
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
       {/* Chat Window */}
       <section className="twiggy-card flex h-[calc(100vh-150px)] min-h-[540px] flex-col overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#DDD2C2] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#E8E1D7] px-5 py-3.5">
           <div className="flex items-center gap-3.5">
             <img
               src="/favicon.svg"
@@ -389,7 +389,7 @@ export default function GenieChatPage() {
             />
             <div>
               <h2 className="text-[17px] font-extrabold text-[#221912]">Twiggy Genie AI</h2>
-              <p className="text-[12px] font-medium text-[#1F7A44]">
+              <p className="text-[12px] font-medium text-[#1E8248]">
                 Gemini AI Active · {userProfile.city}
               </p>
             </div>
@@ -401,11 +401,11 @@ export default function GenieChatPage() {
               type="button"
               onClick={() => setVoiceLang((l) => (l === "en-IN" ? "hi-IN" : "en-IN"))}
               title="Toggle voice language between Indian English and Hinglish/Hindi"
-              className="hidden h-8 items-center rounded-lg border border-[#DDD2C2] bg-[#F8F3EB] px-2 text-[11px] font-semibold text-[#59483C] hover:bg-[#EFE7DA] sm:inline-flex"
+              className="hidden h-8 items-center rounded-lg border border-[#E8E1D7] bg-[#FDFBF8] px-2 text-[11px] font-semibold text-[#59483C] hover:bg-[#F5F1EB] sm:inline-flex"
             >
               {voiceLang === "en-IN" ? "EN-IN" : "HI-IN"}
             </button>
-            <span className="rounded-full bg-[#F5E2CE] px-3 py-1 text-[11.5px] font-semibold text-[#A8400B]">
+            <span className="rounded-full bg-[#FAECE0] px-3 py-1 text-[11.5px] font-semibold text-[#B84A0C]">
               Budget: ₹{userProfile.budget}
             </span>
             <button
@@ -413,7 +413,7 @@ export default function GenieChatPage() {
               onClick={clearChatHistory}
               title="Clear chat history"
               aria-label="Clear chat history"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DDD2C2] bg-[#F8F3EB] text-[#746254] transition-colors hover:border-[#E2B8B4] hover:bg-[#F5DFDD] hover:text-rose-600"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8E1D7] bg-[#FDFBF8] text-[#746254] transition-colors hover:border-[#EBC8C4] hover:bg-[#FBEAE8] hover:text-rose-600"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -422,11 +422,11 @@ export default function GenieChatPage() {
 
         {/* G3: Live Order Status Pushed into Chat (SSE) */}
         {liveOrder && liveOrder.status !== "DELIVERED" && liveOrder.status !== "CANCELLED" && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4B388] bg-[#F7EBDD] px-5 py-2.5 text-[12.5px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDC29E] bg-[#FCF3EA] px-5 py-2.5 text-[12.5px]">
             <div className="flex items-center gap-2 min-w-0">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#DE6218] opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#DE6218]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#EA6E20] opacity-70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#EA6E20]" />
               </span>
               <span className="truncate font-semibold text-[#221912]">
                 {liveOrder.orderId} · {(streamOrderState?.status || liveOrder.status).replaceAll("_", " ")}
@@ -435,7 +435,7 @@ export default function GenieChatPage() {
                 — {streamOrderState?.statusMessage || liveOrder.statusMessage}
               </span>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#F8F3EB] px-2 py-0.5 font-bold tabular-nums text-[#A8400B] border border-[#F8D0AD]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#FDFBF8] px-2 py-0.5 font-bold tabular-nums text-[#B84A0C] border border-[#F8D0AD]">
               <Clock className="h-3 w-3" />
               {formatCountdown(liveOrder.remainingSeconds)} left
               {liveOrder.prepMinutes && liveOrder.travelMins ? (
@@ -458,8 +458,8 @@ export default function GenieChatPage() {
               >
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 text-[13.5px] leading-relaxed ${isUser
-                    ? "bg-[#DE6218] text-white shadow-sm"
-                    : "border border-[#DDD2C2] bg-[#F4EDE2] text-[#4D3E33]"
+                    ? "bg-[#EA6E20] text-white shadow-sm"
+                    : "border border-[#E8E1D7] bg-[#FAF7F2] text-[#4D3E33]"
                     }`}
                 >
                   {isUser ? msg.content : renderBoldText(msg.content || "Thinking with Gemini AI...")}
@@ -469,7 +469,7 @@ export default function GenieChatPage() {
                       onClick={() => speakText(msg.content, voiceLang)}
                       title="Read aloud"
                       aria-label="Read reply aloud"
-                      className="ml-2 inline-flex align-middle text-[#8F7E70] hover:text-[#DE6218]"
+                      className="ml-2 inline-flex align-middle text-[#8F7E70] hover:text-[#EA6E20]"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
                     </button>
@@ -488,7 +488,7 @@ export default function GenieChatPage() {
                   isStreaming &&
                   activeToolName &&
                   msg.id === chatMessages[chatMessages.length - 1]?.id && (
-                    <div className="mt-2 inline-flex items-center gap-2 rounded-xl border border-[#E4B388] bg-[#F7EBDD] px-3 py-1.5 text-[12px] font-medium text-[#A8400B]">
+                    <div className="mt-2 inline-flex items-center gap-2 rounded-xl border border-[#EDC29E] bg-[#FCF3EA] px-3 py-1.5 text-[12px] font-medium text-[#B84A0C]">
                       <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#FDBA74] border-t-[#FC8019]" />
                       <span>
                         Running <code className="font-mono font-semibold">{activeToolName}</code>...
@@ -505,7 +505,7 @@ export default function GenieChatPage() {
                       return (
                         <div
                           key={dish.id}
-                          className="rounded-xl border border-[#DDD2C2] bg-[#F8F3EB] p-3 shadow-sm"
+                          className="rounded-xl border border-[#E8E1D7] bg-[#FDFBF8] p-3 shadow-sm"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
@@ -525,7 +525,7 @@ export default function GenieChatPage() {
                             <button
                               type="button"
                               onClick={() => openPreviewForDish(dish)}
-                              className="flex-1 rounded-lg bg-[#DE6218] px-2.5 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#C95212]"
+                              className="flex-1 rounded-lg bg-[#EA6E20] px-2.5 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#D85E16]"
                             >
                               Order
                             </button>
@@ -542,7 +542,7 @@ export default function GenieChatPage() {
                                   1
                                 )
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#DE6218] bg-[#F8F3EB] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#DE6218] hover:bg-[#F5E2CE]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#EA6E20] bg-[#FDFBF8] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#EA6E20] hover:bg-[#FAECE0]"
                             >
                               <Plus className="h-3 w-3" />
                               Add
@@ -555,17 +555,17 @@ export default function GenieChatPage() {
                 )}
 
                 {!isUser && msg.orderPreview && (
-                  <div className="mt-2.5 w-full max-w-[85%] rounded-2xl border border-[#E4B388] bg-[#F7EBDD] p-4 shadow-sm">
+                  <div className="mt-2.5 w-full max-w-[85%] rounded-2xl border border-[#EDC29E] bg-[#FCF3EA] p-4 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-[12px] font-semibold uppercase tracking-wide text-[#A8400B]">
+                        <p className="text-[12px] font-semibold uppercase tracking-wide text-[#B84A0C]">
                           Order Preview · {msg.orderPreview.confirmationId}
                         </p>
                         <p className="mt-0.5 text-[15px] font-bold text-[#221912]">
                           {msg.orderPreview.restaurantName}
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#E1EFE4] px-2.5 py-1 text-[11px] font-bold text-[#1F7A44]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF5ED] px-2.5 py-1 text-[11px] font-bold text-[#1E8248]">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         Verified Safe
                       </span>
@@ -596,14 +596,14 @@ export default function GenieChatPage() {
                         <button
                           type="button"
                           onClick={() => confirmPreviewOrder(msg.id, msg.orderPreview)}
-                          className="flex-1 rounded-xl bg-[#DE6218] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#C95212]"
+                          className="flex-1 rounded-xl bg-[#EA6E20] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#D85E16]"
                         >
                           Yes, place order
                         </button>
                         <button
                           type="button"
                           onClick={() => addToCart(msg.orderPreview.dish, 1)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#DE6218] bg-[#F8F3EB] px-3.5 py-2 text-[13px] font-semibold text-[#DE6218] hover:bg-[#F5E2CE]"
+                          className="inline-flex items-center gap-1 rounded-xl border border-[#EA6E20] bg-[#FDFBF8] px-3.5 py-2 text-[13px] font-semibold text-[#EA6E20] hover:bg-[#FAECE0]"
                         >
                           <Plus className="h-3.5 w-3.5" />
                           Add to Cart
@@ -611,13 +611,13 @@ export default function GenieChatPage() {
                         <button
                           type="button"
                           onClick={() => cancelPreviewOrder(msg.id, msg.orderPreview.confirmationId)}
-                          className="rounded-xl border border-[#CFC2AF] bg-[#F8F3EB] px-3.5 py-2 text-[13px] font-semibold text-[#59483C] hover:bg-[#E7DDCD]"
+                          className="rounded-xl border border-[#DDD5C9] bg-[#FDFBF8] px-3.5 py-2 text-[13px] font-semibold text-[#59483C] hover:bg-[#F0EBE3]"
                         >
                           Cancel
                         </button>
                       </div>
                     ) : msg.orderPreview.status === "confirmed" ? (
-                      <div className="mt-3 flex items-center justify-between rounded-xl bg-[#E1EFE4] px-3 py-2 text-[12.5px] font-semibold text-[#1F7A44]">
+                      <div className="mt-3 flex items-center justify-between rounded-xl bg-[#EAF5ED] px-3 py-2 text-[12.5px] font-semibold text-[#1E8248]">
                         <span className="inline-flex items-center gap-1.5">
                           <CheckCircle2 className="h-4 w-4" />
                           Order placed!
@@ -631,7 +631,7 @@ export default function GenieChatPage() {
                         </button>
                       </div>
                     ) : (
-                      <p className="mt-3 rounded-xl bg-[#E7DDCD] px-3 py-2 text-[12.5px] font-medium text-[#746254]">
+                      <p className="mt-3 rounded-xl bg-[#F0EBE3] px-3 py-2 text-[12.5px] font-medium text-[#746254]">
                         Preview cancelled.
                       </p>
                     )}
@@ -644,7 +644,7 @@ export default function GenieChatPage() {
         </div>
 
         {/* Input */}
-        <div className="border-t border-[#DDD2C2] bg-[#F8F3EB] p-4">
+        <div className="border-t border-[#E8E1D7] bg-[#FDFBF8] p-4">
           <div className="mb-2.5 flex flex-wrap gap-1.5">
             {preferences?.topDishes?.[0] && (
               <button
@@ -655,7 +655,7 @@ export default function GenieChatPage() {
                     `Order my usual ${preferences.topDishes[0].name} from ${preferences.topDishes[0].restaurantName}`
                   )
                 }
-                className="inline-flex items-center gap-1 rounded-full border border-[#E2AE82] bg-[#F5E2CE] px-3 py-1 text-[11.5px] font-semibold text-[#A8400B] hover:bg-[#F0D3B4] disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-full border border-[#EBBF9A] bg-[#FAECE0] px-3 py-1 text-[11.5px] font-semibold text-[#B84A0C] hover:bg-[#F7E1CB] disabled:opacity-50"
               >
                 <Sparkles className="h-3 w-3" />
                 Your usual: {preferences.topDishes[0].name}
@@ -667,7 +667,7 @@ export default function GenieChatPage() {
                 type="button"
                 disabled={isStreaming}
                 onClick={() => submitMessage(chip)}
-                className="rounded-full border border-[#CFC2AF] bg-[#EFE7DA] px-3 py-1 text-[11.5px] font-medium text-[#59483C] hover:border-[#DE6218]/50 hover:text-[#A8400B] disabled:opacity-50"
+                className="rounded-full border border-[#DDD5C9] bg-[#F5F1EB] px-3 py-1 text-[11.5px] font-medium text-[#59483C] hover:border-[#EA6E20]/50 hover:text-[#B84A0C] disabled:opacity-50"
               >
                 {chip}
               </button>
@@ -691,7 +691,7 @@ export default function GenieChatPage() {
               onChange={(e) => setInput(e.target.value)}
               placeholder='Ask in English/Hinglish or tap mic to speak...'
               disabled={isStreaming}
-              className="h-11 flex-1 rounded-xl border border-[#DDD2C2] bg-[#F4EDE2] px-4 text-[14px] text-[#221912] placeholder:text-[#746254] focus:border-[#DE6218] focus:bg-[#F8F3EB] focus:outline-none focus:ring-2 focus:ring-[#FC8019]/15"
+              className="h-11 flex-1 rounded-xl border border-[#E8E1D7] bg-[#FAF7F2] px-4 text-[14px] text-[#221912] placeholder:text-[#746254] focus:border-[#EA6E20] focus:bg-[#FDFBF8] focus:outline-none focus:ring-2 focus:ring-[#FC8019]/15"
             />
             <VoiceMicButton
               lang={voiceLang}
@@ -705,7 +705,7 @@ export default function GenieChatPage() {
               type="submit"
               disabled={isStreaming || !input.trim()}
               aria-label="Send message"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DE6218] text-white shadow-sm hover:bg-[#C95212] disabled:opacity-50"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EA6E20] text-white shadow-sm hover:bg-[#D85E16] disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
             </button>
@@ -715,12 +715,12 @@ export default function GenieChatPage() {
 
       {/* Live Mini Cart Drawer */}
       <aside className="twiggy-card hidden h-fit flex-col p-5 xl:flex">
-        <div className="flex items-center justify-between border-b border-[#DDD2C2] pb-3.5">
+        <div className="flex items-center justify-between border-b border-[#E8E1D7] pb-3.5">
           <div className="flex items-center gap-2">
-            <ShoppingCart className="h-4 w-4 text-[#DE6218]" />
+            <ShoppingCart className="h-4 w-4 text-[#EA6E20]" />
             <h3 className="text-[15px] font-bold text-[#221912]">Live Cart</h3>
           </div>
-          <span className="rounded-full bg-[#F5E2CE] px-2.5 py-0.5 text-[11.5px] font-bold text-[#A8400B]">
+          <span className="rounded-full bg-[#FAECE0] px-2.5 py-0.5 text-[11.5px] font-bold text-[#B84A0C]">
             {cartCount} items
           </span>
         </div>
@@ -735,7 +735,7 @@ export default function GenieChatPage() {
               {cartItems.map((item) => (
                 <li
                   key={item.dishId}
-                  className="flex items-start justify-between gap-2 rounded-xl bg-[#EFE7DA] p-2.5 text-[13px]"
+                  className="flex items-start justify-between gap-2 rounded-xl bg-[#F5F1EB] p-2.5 text-[13px]"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-[#221912]">{item.name}</p>
@@ -760,7 +760,7 @@ export default function GenieChatPage() {
               ))}
             </ul>
 
-            <div className="flex items-center justify-between border-t border-[#DDD2C2] pt-3 text-[14.5px] font-bold text-[#221912]">
+            <div className="flex items-center justify-between border-t border-[#E8E1D7] pt-3 text-[14.5px] font-bold text-[#221912]">
               <span>Subtotal</span>
               <span>₹{guardrails.subtotal}</span>
             </div>
@@ -768,7 +768,7 @@ export default function GenieChatPage() {
             <button
               type="button"
               onClick={() => setActiveTab("cart")}
-              className="mt-3.5 h-10 w-full rounded-xl bg-[#DE6218] text-[13.5px] font-semibold text-white hover:bg-[#C95212]"
+              className="mt-3.5 h-10 w-full rounded-xl bg-[#EA6E20] text-[13.5px] font-semibold text-white hover:bg-[#D85E16]"
             >
               Open Full Cart
             </button>

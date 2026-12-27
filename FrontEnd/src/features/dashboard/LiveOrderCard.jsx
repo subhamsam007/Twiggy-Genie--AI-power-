@@ -37,7 +37,7 @@ export default function LiveOrderCard() {
         <button
           type="button"
           onClick={() => setActiveTab("menus")}
-          className="mt-3 w-fit text-[13px] font-semibold text-[#DE6218] hover:underline"
+          className="mt-3 w-fit text-[13px] font-semibold text-[#EA6E20] hover:underline"
         >
           Browse restaurants →
         </button>
@@ -72,11 +72,11 @@ export default function LiveOrderCard() {
             <div className="flex items-center gap-2">
               {!isDelivered ? (
                 <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#DE6218] opacity-60" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#DE6218]" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#EA6E20] opacity-60" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#EA6E20]" />
                 </span>
               ) : (
-                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[#1F7A44]" aria-hidden="true" />
+                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[#1E8248]" aria-hidden="true" />
               )}
               <h2 id="live-order-heading" className="text-[16px] font-bold text-[#221912]">
                 Live Order Tracking
@@ -96,8 +96,8 @@ export default function LiveOrderCard() {
             <span
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12.5px] font-bold tabular-nums ${
                 isDelivered
-                  ? "bg-[#E1EFE4] text-[#1F7A44]"
-                  : "bg-[#F5E2CE] text-[#8D3409]"
+                  ? "bg-[#EAF5ED] text-[#1E8248]"
+                  : "bg-[#FAECE0] text-[#9A3D0A]"
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
@@ -111,10 +111,10 @@ export default function LiveOrderCard() {
 
         {/* Smooth Progress Bar */}
         <div className="mt-3.5">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5DAC9]">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFEAE2]">
             <div
               className={`h-full rounded-full transition-all duration-1000 ease-linear ${
-                isDelivered ? "bg-[#1F7A44]" : "bg-[#DE6218]"
+                isDelivered ? "bg-[#1E8248]" : "bg-[#EA6E20]"
               }`}
               style={{ width: `${Math.max(4, progressPct)}%` }}
             />
@@ -132,7 +132,7 @@ export default function LiveOrderCard() {
                   type="button"
                   disabled={cancelling}
                   onClick={onCancel}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#E2B8B4] bg-[#F5DFDD] px-2 py-0.5 text-[11px] font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-60"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#EBC8C4] bg-[#FBEAE8] px-2 py-0.5 text-[11px] font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-60"
                 >
                   <X className="h-3 w-3" />
                   {cancelling ? "Cancelling..." : "Cancel"}
@@ -164,7 +164,7 @@ export default function LiveOrderCard() {
                   <span
                     aria-hidden="true"
                     className={`absolute left-[50%] top-[18px] h-[2.5px] w-full transition-colors duration-500 ${
-                      index < activeIndex ? (isDelivered ? "bg-[#1F7A44]" : "bg-[#DE6218]") : "bg-[#DFD4C2]"
+                      index < activeIndex ? (isDelivered ? "bg-[#1E8248]" : "bg-[#EA6E20]") : "bg-[#E7E0D5]"
                     }`}
                   />
                 )}
@@ -172,10 +172,10 @@ export default function LiveOrderCard() {
                 <span
                   className={`relative z-10 flex items-center justify-center rounded-full transition-all duration-300 ${
                     isActive
-                      ? "h-10 w-10 -mt-0.5 bg-[#DE6218] text-white shadow-[0_0_0_5px_rgba(252,128,25,0.18)]"
+                      ? "h-10 w-10 -mt-0.5 bg-[#EA6E20] text-white shadow-[0_0_0_5px_rgba(252,128,25,0.18)]"
                       : isCompleted
-                        ? `h-8 w-8 mt-0.5 text-white ${isDelivered ? "bg-[#1F7A44]" : "bg-[#DE6218]"}`
-                        : "h-8 w-8 mt-0.5 bg-[#E7DDCD] text-[#8F7E70]"
+                        ? `h-8 w-8 mt-0.5 text-white ${isDelivered ? "bg-[#1E8248]" : "bg-[#EA6E20]"}`
+                        : "h-8 w-8 mt-0.5 bg-[#F0EBE3] text-[#8F7E70]"
                   }`}
                 >
                   {circleIcon}
@@ -184,10 +184,10 @@ export default function LiveOrderCard() {
                 <span
                   className={`mt-2.5 text-[10px] font-semibold leading-tight tracking-wide ${
                     isActive
-                      ? "text-[#DE6218] font-bold"
+                      ? "text-[#EA6E20] font-bold"
                       : isCompleted
                         ? isDelivered
-                          ? "text-[#1F7A44]"
+                          ? "text-[#1E8248]"
                           : "text-[#59483C]"
                         : "text-[#746254]"
                   }`}

@@ -59,11 +59,11 @@ export default function ContextSuggestionBanner() {
       className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F5DEC8] bg-gradient-to-r from-[#FFF8F1] via-[#FFFDF9] to-[#FFFFFF] px-4 py-3 shadow-[0_2px_8px_rgba(252,128,25,0.06)]"
     >
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4DFC9] text-[#DE6218]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F9E9D9] text-[#EA6E20]">
           <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
         </span>
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-[#A8400B]">
+          <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-[#B84A0C]">
             <span>
               {context.timeLabel} · {context.mealSlot}
             </span>
@@ -79,9 +79,9 @@ export default function ContextSuggestionBanner() {
       <button
         type="button"
         onClick={() => sendPromptToGenie(context.suggestionPrompt)}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E2AE82] bg-[#F8F3EB] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#A8400B] transition-colors hover:bg-[#F5E2CE]"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#EBBF9A] bg-[#FDFBF8] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#B84A0C] transition-colors hover:bg-[#FAECE0]"
       >
-        <Sparkles className="h-3.5 w-3.5 text-[#DE6218]" />
+        <Sparkles className="h-3.5 w-3.5 text-[#EA6E20]" />
         Suggest for now
       </button>
     </section>

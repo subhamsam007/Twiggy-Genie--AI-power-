@@ -137,7 +137,7 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
   if (loading) {
     return (
       <div className="twiggy-card flex items-center justify-center gap-2 p-10 text-[#746254]">
-        <Loader2 className="h-5 w-5 animate-spin text-[#DE6218]" />
+        <Loader2 className="h-5 w-5 animate-spin text-[#EA6E20]" />
         Loading group order...
       </div>
     );
@@ -148,7 +148,7 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
       <div className="twiggy-card p-8 text-center">
         <p className="font-bold text-[#221912]">{error || "Group order not found."}</p>
         {isPublic && (
-          <Link to="/" className="mt-3 inline-block text-sm font-semibold text-[#DE6218] hover:underline">
+          <Link to="/" className="mt-3 inline-block text-sm font-semibold text-[#EA6E20] hover:underline">
             Go to Twiggy →
           </Link>
         )}
@@ -164,13 +164,13 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#F5E2CE] px-2.5 py-0.5 font-mono text-[11.5px] font-bold text-[#A8400B]">
+              <span className="rounded-full bg-[#FAECE0] px-2.5 py-0.5 font-mono text-[11.5px] font-bold text-[#B84A0C]">
                 {group.code}
               </span>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                   group.status === "OPEN"
-                    ? "bg-[#E1EFE4] text-[#1F7A44]"
+                    ? "bg-[#EAF5ED] text-[#1E8248]"
                     : "bg-slate-100 text-slate-600"
                 }`}
               >
@@ -186,25 +186,25 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
           <button
             type="button"
             onClick={copyLink}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2AE82] bg-[#FFF8F1] px-3.5 py-2 text-[13px] font-semibold text-[#A8400B] hover:bg-[#F4DFC9]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBBF9A] bg-[#FFF8F1] px-3.5 py-2 text-[13px] font-semibold text-[#B84A0C] hover:bg-[#F9E9D9]"
           >
-            {copied ? <Check className="h-4 w-4 text-[#1F7A44]" /> : <Copy className="h-4 w-4" />}
+            {copied ? <Check className="h-4 w-4 text-[#1E8248]" /> : <Copy className="h-4 w-4" />}
             {copied ? "Link Copied!" : "Copy Share Link"}
           </button>
         </div>
 
-        <p className="mt-3 flex items-center gap-2 rounded-xl bg-[#EFE7DA] px-3 py-2 font-mono text-[12px] text-[#59483C] break-all">
-          <Link2 className="h-3.5 w-3.5 shrink-0 text-[#DE6218]" />
+        <p className="mt-3 flex items-center gap-2 rounded-xl bg-[#F5F1EB] px-3 py-2 font-mono text-[12px] text-[#59483C] break-all">
+          <Link2 className="h-3.5 w-3.5 shrink-0 text-[#EA6E20]" />
           {shareUrl}
         </p>
 
         {error && (
-          <div className="mt-3 rounded-xl border border-[#E2B8B4] bg-[#F5DFDD] px-3.5 py-2.5 text-[13px] text-rose-700">
+          <div className="mt-3 rounded-xl border border-[#EBC8C4] bg-[#FBEAE8] px-3.5 py-2.5 text-[13px] text-rose-700">
             {error}
           </div>
         )}
         {syncNote && (
-          <div className="mt-3 rounded-xl border border-[#B8D6BE] bg-[#E1EFE4] px-3.5 py-2.5 text-[13px] text-[#1F7A44]">
+          <div className="mt-3 rounded-xl border border-[#C5E0CC] bg-[#EAF5ED] px-3.5 py-2.5 text-[13px] text-[#1E8248]">
             {syncNote}
           </div>
         )}
@@ -213,7 +213,7 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         {/* Menu to Add From */}
         <section className="twiggy-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDD2C2] pb-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E1D7] pb-3.5">
             <h3 className="text-[15.5px] font-bold text-[#221912]">
               Add from {group.restaurantName}
             </h3>
@@ -222,7 +222,7 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
               value={memberName}
               onChange={(e) => setMemberName(e.target.value)}
               placeholder="Your name (e.g. Aarav)"
-              className="h-9 w-48 rounded-lg border border-[#C8B9A3] px-3 text-[13px] focus:border-[#DE6218] focus:outline-none"
+              className="h-9 w-48 rounded-lg border border-[#D5CBBF] px-3 text-[13px] focus:border-[#EA6E20] focus:outline-none"
             />
           </div>
 
@@ -230,7 +230,7 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
             {menu.slice(0, 14).map((dish) => (
               <li
                 key={dish.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-[#DDD2C2] bg-[#F4EDE2] p-3"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#E8E1D7] bg-[#FAF7F2] p-3"
               >
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-bold text-[#221912]">{dish.name}</p>
@@ -242,7 +242,7 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
                   type="button"
                   disabled={group.status !== "OPEN" || addingDishId === dish.id}
                   onClick={() => handleAddItem(dish.id)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#DE6218] bg-[#F8F3EB] px-2.5 py-1 text-[12px] font-semibold text-[#DE6218] hover:bg-[#DE6218] hover:text-white disabled:opacity-50"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#EA6E20] bg-[#FDFBF8] px-2.5 py-1 text-[12px] font-semibold text-[#EA6E20] hover:bg-[#EA6E20] hover:text-white disabled:opacity-50"
                 >
                   <Plus className="h-3 w-3" />
                   Add
@@ -254,9 +254,9 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
 
         {/* Shared Group Cart */}
         <section className="twiggy-card flex h-fit flex-col p-5">
-          <div className="flex items-center justify-between border-b border-[#DDD2C2] pb-3.5">
+          <div className="flex items-center justify-between border-b border-[#E8E1D7] pb-3.5">
             <h3 className="flex items-center gap-2 text-[15.5px] font-bold text-[#221912]">
-              <Users className="h-4 w-4 text-[#DE6218]" />
+              <Users className="h-4 w-4 text-[#EA6E20]" />
               Shared Bill ({group.items?.length ?? 0} items)
             </h3>
             <span className="text-[15px] font-extrabold text-[#221912]">₹{total}</span>
@@ -271,7 +271,7 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
               {group.items.map((item) => (
                 <li
                   key={item._id}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[#EFE7DA] px-3 py-2 text-[13px]"
+                  className="flex items-center justify-between gap-2 rounded-xl bg-[#F5F1EB] px-3 py-2 text-[13px]"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-[#221912]">{item.name}</p>
@@ -302,7 +302,7 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
               type="button"
               disabled={syncing || !group.items?.length}
               onClick={handleSyncToCart}
-              className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#DE6218] text-[13.5px] font-semibold text-white hover:bg-[#C95212] disabled:opacity-50"
+              className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#EA6E20] text-[13.5px] font-semibold text-white hover:bg-[#D85E16] disabled:opacity-50"
             >
               <ShoppingCart className="h-4 w-4" />
               {syncing ? "Syncing..." : "Sync to My Cart & Checkout"}
@@ -318,13 +318,13 @@ function GroupRoomView({ code, isPublic = false, onSynced }) {
 export function PublicGroupOrderPage() {
   const { code } = useParams();
   return (
-    <div className="min-h-screen bg-[#EFE7DA] px-4 py-8">
+    <div className="min-h-screen bg-[#F5F1EB] px-4 py-8">
       <div className="mx-auto max-w-[1120px]">
         <div className="mb-5 flex items-center justify-between">
           <h1 className="text-[20px] font-extrabold text-[#221912]">
-            Twiggy <span className="text-[#DE6218]">Group Order</span>
+            Twiggy <span className="text-[#EA6E20]">Group Order</span>
           </h1>
-          <Link to="/login" className="text-[13px] font-semibold text-[#DE6218] hover:underline">
+          <Link to="/login" className="text-[13px] font-semibold text-[#EA6E20] hover:underline">
             Sign in →
           </Link>
         </div>
@@ -402,7 +402,7 @@ export default function GroupOrderPage() {
     <div className="space-y-5">
       <section className="twiggy-card p-5">
         <h2 className="flex items-center gap-2 text-[17px] font-bold text-[#221912]">
-          <Users className="h-5 w-5 text-[#DE6218]" />
+          <Users className="h-5 w-5 text-[#EA6E20]" />
           Start a Group Order
         </h2>
         <p className="mt-1 text-[13.5px] text-[#746254]">
@@ -416,12 +416,12 @@ export default function GroupOrderPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Group order name"
-            className="h-11 w-52 rounded-xl border border-[#DDD2C2] bg-[#F4EDE2] px-3.5 text-[14px] focus:border-[#DE6218] focus:outline-none"
+            className="h-11 w-52 rounded-xl border border-[#E8E1D7] bg-[#FAF7F2] px-3.5 text-[14px] focus:border-[#EA6E20] focus:outline-none"
           />
           <select
             value={selectedRestId}
             onChange={(e) => setSelectedRestId(e.target.value)}
-            className="h-11 min-w-[220px] flex-1 rounded-xl border border-[#DDD2C2] bg-[#F8F3EB] px-3.5 text-[14px] focus:border-[#DE6218] focus:outline-none"
+            className="h-11 min-w-[220px] flex-1 rounded-xl border border-[#E8E1D7] bg-[#FDFBF8] px-3.5 text-[14px] focus:border-[#EA6E20] focus:outline-none"
           >
             {restaurants.map((r) => (
               <option key={r.id} value={r.id}>
@@ -432,7 +432,7 @@ export default function GroupOrderPage() {
           <button
             type="submit"
             disabled={creating || !selectedRestId}
-            className="h-11 rounded-xl bg-[#DE6218] px-5 text-[14px] font-semibold text-white hover:bg-[#C95212] disabled:opacity-50"
+            className="h-11 rounded-xl bg-[#EA6E20] px-5 text-[14px] font-semibold text-white hover:bg-[#D85E16] disabled:opacity-50"
           >
             {creating ? "Creating..." : "Create Share Link"}
           </button>
@@ -448,7 +448,7 @@ export default function GroupOrderPage() {
                 <div>
                   <p className="text-[14px] font-bold text-[#221912]">
                     {g.title}{" "}
-                    <span className="ml-1.5 rounded bg-[#F5E2CE] px-2 py-0.5 font-mono text-[11px] text-[#A8400B]">
+                    <span className="ml-1.5 rounded bg-[#FAECE0] px-2 py-0.5 font-mono text-[11px] text-[#B84A0C]">
                       {g.code}
                     </span>
                   </p>
@@ -459,7 +459,7 @@ export default function GroupOrderPage() {
                 <button
                   type="button"
                   onClick={() => setActiveCode(g.code)}
-                  className="rounded-lg border border-[#E2AE82] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#A8400B] hover:bg-[#F5E2CE]"
+                  className="rounded-lg border border-[#EBBF9A] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#B84A0C] hover:bg-[#FAECE0]"
                 >
                   Open Room
                 </button>

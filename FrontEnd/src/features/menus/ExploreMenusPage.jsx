@@ -140,8 +140,8 @@ export default function ExploreMenusPage() {
         key={dish.id}
         className={`flex flex-col justify-between rounded-2xl border p-4 transition-all ${
           conflictingAllergens.length > 0
-            ? "border-[#E3C196] bg-[#F5E4CD]/35"
-            : "border-[#DDD2C2] bg-[#F4EDE2] hover:border-[#CBBDA8]"
+            ? "border-[#ECCFA9] bg-[#FBF0E0]/35"
+            : "border-[#E8E1D7] bg-[#FAF7F2] hover:border-[#D7CEC1]"
         }`}
       >
         <div className="flex items-start justify-between gap-3">
@@ -158,16 +158,16 @@ export default function ExploreMenusPage() {
                 />
               </span>
               <h3 className="text-[14.5px] font-bold text-[#221912]">{dish.name}</h3>
-              <span className="rounded bg-[#E7DDCD] px-1.5 py-0.5 font-mono text-[10px] text-[#746254]">
+              <span className="rounded bg-[#F0EBE3] px-1.5 py-0.5 font-mono text-[10px] text-[#746254]">
                 {dish.id}
               </span>
               {dish.jain_friendly && (
-                <span className="rounded-full bg-[#E1EFE4] px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">
+                <span className="rounded-full bg-[#EAF5ED] px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">
                   Jain
                 </span>
               )}
               {dish.spice_level >= 4 && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F5DFDD] px-2 py-0.5 text-[10.5px] font-semibold text-rose-600">
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-[#FBEAE8] px-2 py-0.5 text-[10.5px] font-semibold text-rose-600">
                   <Flame className="h-3 w-3" />
                   L{dish.spice_level}
                 </span>
@@ -204,35 +204,35 @@ export default function ExploreMenusPage() {
           <DishThumbnail type={cuisineToThumb(dish.cuisine)} size="sm" />
         </div>
 
-        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[#DDD2C2] pt-2.5">
+        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[#E8E1D7] pt-2.5">
           <span className="text-[15.5px] font-bold text-[#221912]">₹{dish.price}</span>
 
           {!restaurantIsOpen ? (
             <button
               type="button"
               disabled
-              className="cursor-not-allowed rounded-lg bg-[#DFD4C2] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#746254]"
+              className="cursor-not-allowed rounded-lg bg-[#E7E0D5] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#746254]"
             >
               Closed
             </button>
           ) : qty > 0 ? (
-            <div className="inline-flex items-center rounded-lg border border-[#DE6218] bg-[#F5E2CE]">
+            <div className="inline-flex items-center rounded-lg border border-[#EA6E20] bg-[#FAECE0]">
               <button
                 type="button"
                 onClick={() => updateCartQuantity(dish.id, -1)}
                 aria-label={`Decrease quantity of ${dish.name}`}
-                className="rounded-l-lg px-2 py-1 text-[#A8400B] hover:bg-[#F0D3B4]"
+                className="rounded-l-lg px-2 py-1 text-[#B84A0C] hover:bg-[#F7E1CB]"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="min-w-[24px] text-center text-[13px] font-bold text-[#A8400B]">
+              <span className="min-w-[24px] text-center text-[13px] font-bold text-[#B84A0C]">
                 {qty}
               </span>
               <button
                 type="button"
                 onClick={() => addToCart(dish, 1)}
                 aria-label={`Increase quantity of ${dish.name}`}
-                className="rounded-r-lg px-2 py-1 text-[#A8400B] hover:bg-[#F0D3B4]"
+                className="rounded-r-lg px-2 py-1 text-[#B84A0C] hover:bg-[#F7E1CB]"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -241,7 +241,7 @@ export default function ExploreMenusPage() {
             <button
               type="button"
               onClick={() => addToCart(dish, 1)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#DE6218] bg-[#F8F3EB] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#DE6218] transition-colors hover:bg-[#DE6218] hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#EA6E20] bg-[#FDFBF8] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#EA6E20] transition-colors hover:bg-[#EA6E20] hover:text-white"
             >
               <Plus className="h-3.5 w-3.5" />
               Add to Cart
@@ -268,7 +268,7 @@ export default function ExploreMenusPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search dishes or restaurants in ${selectedCity}...`}
-              className="h-11 w-full rounded-xl border border-[#DDD2C2] bg-[#F4EDE2] pl-10 pr-4 text-[14px] text-[#221912] placeholder:text-[#746254] focus:border-[#DE6218] focus:bg-[#F8F3EB] focus:outline-none focus:ring-2 focus:ring-[#FC8019]/15"
+              className="h-11 w-full rounded-xl border border-[#E8E1D7] bg-[#FAF7F2] pl-10 pr-4 text-[14px] text-[#221912] placeholder:text-[#746254] focus:border-[#EA6E20] focus:bg-[#FDFBF8] focus:outline-none focus:ring-2 focus:ring-[#FC8019]/15"
             />
           </div>
 
@@ -277,7 +277,7 @@ export default function ExploreMenusPage() {
               aria-label="Filter by cuisine"
               value={cuisineFilter}
               onChange={(e) => setCuisineFilter(e.target.value)}
-              className="h-11 rounded-xl border border-[#DDD2C2] bg-[#F8F3EB] px-3 text-[13px] font-medium text-[#4D3E33] focus:border-[#DE6218] focus:outline-none"
+              className="h-11 rounded-xl border border-[#E8E1D7] bg-[#FDFBF8] px-3 text-[13px] font-medium text-[#4D3E33] focus:border-[#EA6E20] focus:outline-none"
             >
               <option value="all">All Cuisines</option>
               {cuisines.map((c) => (
@@ -291,7 +291,7 @@ export default function ExploreMenusPage() {
               aria-label="Filter by delivery time"
               value={maxEta}
               onChange={(e) => setMaxEta(e.target.value)}
-              className="h-11 rounded-xl border border-[#DDD2C2] bg-[#F8F3EB] px-3 text-[13px] font-medium text-[#4D3E33] focus:border-[#DE6218] focus:outline-none"
+              className="h-11 rounded-xl border border-[#E8E1D7] bg-[#FDFBF8] px-3 text-[13px] font-medium text-[#4D3E33] focus:border-[#EA6E20] focus:outline-none"
             >
               <option value="">Any ETA</option>
               <option value="25">Under 25 mins</option>
@@ -311,8 +311,8 @@ export default function ExploreMenusPage() {
                 onClick={() => setActiveFilter(pill.id)}
                 className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
                   active
-                    ? "border-[#DE6218] bg-[#DE6218] text-white shadow-sm"
-                    : "border-[#CFC2AF] bg-[#F8F3EB] text-[#59483C] hover:border-[#DE6218]/50 hover:text-[#221912]"
+                    ? "border-[#EA6E20] bg-[#EA6E20] text-white shadow-sm"
+                    : "border-[#DDD5C9] bg-[#FDFBF8] text-[#59483C] hover:border-[#EA6E20]/50 hover:text-[#221912]"
                 }`}
               >
                 {pill.label}
@@ -323,14 +323,14 @@ export default function ExploreMenusPage() {
       </section>
 
       {error && (
-        <div className="rounded-xl border border-[#E2B8B4] bg-[#F5DFDD] px-4 py-3 text-[13.5px] text-rose-700">
+        <div className="rounded-xl border border-[#EBC8C4] bg-[#FBEAE8] px-4 py-3 text-[13.5px] text-rose-700">
           {error}
         </div>
       )}
 
       {loading ? (
         <div className="twiggy-card flex items-center justify-center gap-2 p-12 text-[#746254]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#DE6218]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[#EA6E20]" />
           <span>Loading real catalog for {selectedCity}...</span>
         </div>
       ) : isDishSearchMode ? (
@@ -346,7 +346,7 @@ export default function ExploreMenusPage() {
                 setSearchQuery("");
                 setMaxEta("");
               }}
-              className="text-[13px] font-semibold text-[#DE6218] hover:underline"
+              className="text-[13px] font-semibold text-[#EA6E20] hover:underline"
             >
               Show all restaurants
             </button>
@@ -381,14 +381,14 @@ export default function ExploreMenusPage() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-[16.5px] font-bold text-[#221912]">{rest.name}</h2>
-                        <span className="rounded bg-[#E7DDCD] px-1.5 py-0.5 font-mono text-[10.5px] text-[#746254]">
+                        <span className="rounded bg-[#F0EBE3] px-1.5 py-0.5 font-mono text-[10.5px] text-[#746254]">
                           {rest.id}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                             rest.is_open
-                              ? "bg-[#E1EFE4] text-[#1F7A44]"
-                              : "bg-[#F5DFDD] text-rose-600"
+                              ? "bg-[#EAF5ED] text-[#1E8248]"
+                              : "bg-[#FBEAE8] text-rose-600"
                           }`}
                         >
                           {rest.is_open ? "Open" : "Closed"}
@@ -401,17 +401,17 @@ export default function ExploreMenusPage() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#F7EBDD] px-2.5 py-1 text-[13px] font-semibold text-[#9C4E0E]">
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#FCF3EA] px-2.5 py-1 text-[13px] font-semibold text-[#A85610]">
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                       {rest.rating}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#EFE7DA] px-2.5 py-1 text-[13px] font-semibold text-[#59483C]">
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#F5F1EB] px-2.5 py-1 text-[13px] font-semibold text-[#59483C]">
                       <Clock className="h-3.5 w-3.5" />~{rest.etaMins} mins
                     </span>
                     <button
                       type="button"
                       onClick={() => toggleRestaurantMenu(rest.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DE6218] bg-[#F8F3EB] px-3.5 py-1.5 text-[13px] font-semibold text-[#DE6218] hover:bg-[#F5E2CE]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#EA6E20] bg-[#FDFBF8] px-3.5 py-1.5 text-[13px] font-semibold text-[#EA6E20] hover:bg-[#FAECE0]"
                     >
                       {isLoadingMenu ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -429,7 +429,7 @@ export default function ExploreMenusPage() {
                 </div>
 
                 {isExpanded && (
-                  <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[#E1D7C7] pt-4 md:grid-cols-2">
+                  <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[#ECE6DC] pt-4 md:grid-cols-2">
                     {menuDishes.map((dish) => renderDishCard(dish, rest.is_open))}
                   </div>
                 )}

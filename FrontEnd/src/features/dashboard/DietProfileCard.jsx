@@ -61,7 +61,7 @@ export default function DietProfileCard() {
   return (
     <section className="twiggy-card twiggy-card-lift flex h-full flex-col p-5" aria-labelledby="diet-profile-heading">
       <div className="flex items-center gap-2">
-        <Shield className="h-[18px] w-[18px] text-[#DE6218]" strokeWidth={2.2} />
+        <Shield className="h-[18px] w-[18px] text-[#EA6E20]" strokeWidth={2.2} />
         <h2 id="diet-profile-heading" className="text-[16px] font-bold text-[#221912]">
           Diet &amp; Safety Profile
         </h2>
@@ -83,23 +83,23 @@ export default function DietProfileCard() {
           allergens.map((allergen) => (
             <span
               key={allergen}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC29B] bg-[#F7EBDD] px-3 py-1 text-[12.5px] font-medium text-[#7C4A15]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E8CFAF] bg-[#FCF3EA] px-3 py-1 text-[12.5px] font-medium text-[#7C4A15]"
             >
-              <Ban className="h-3.5 w-3.5 text-[#9C4E0E]" strokeWidth={2} />
+              <Ban className="h-3.5 w-3.5 text-[#A85610]" strokeWidth={2} />
               No {formatLabel(allergen)}
             </span>
           ))
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B8D6BE] bg-[#E1EFE4] px-3 py-1 text-[12.5px] font-medium text-[#1F7A44]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C5E0CC] bg-[#EAF5ED] px-3 py-1 text-[12.5px] font-medium text-[#1E8248]">
             No Allergens Blocked
           </span>
         )}
       </div>
 
       {/* Default Budget Box */}
-      <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-[#DDD2C2] bg-[#F4EDE2] p-3.5">
+      <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-[#E8E1D7] bg-[#FAF7F2] p-3.5">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#CFC2AF] bg-[#F8F3EB] text-[#4D3E33]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DDD5C9] bg-[#FDFBF8] text-[#4D3E33]">
             <IndianRupee className="h-4 w-4" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
@@ -114,7 +114,7 @@ export default function DietProfileCard() {
       </div>
 
       {/* Delivery Address Box */}
-      <div className="mt-3.5 flex flex-1 flex-col justify-center rounded-xl border border-[#DDD2C2] bg-[#F4EDE2] p-3.5">
+      <div className="mt-3.5 flex flex-1 flex-col justify-center rounded-xl border border-[#E8E1D7] bg-[#FAF7F2] p-3.5">
         {editingAddress ? (
           <div className="space-y-2.5">
             <label htmlFor="dashboard-address-input" className="text-[12px] font-semibold text-[#4D3E33]">
@@ -129,14 +129,14 @@ export default function DietProfileCard() {
                 if (e.key === "Enter") saveAddress();
                 if (e.key === "Escape") setEditingAddress(false);
               }}
-              className="w-full rounded-lg border border-[#C8B9A3] bg-[#F8F3EB] px-3 py-2 text-[13px] text-[#221912] focus:border-[#DE6218] focus:outline-none focus:ring-2 focus:ring-[#FC8019]/20"
+              className="w-full rounded-lg border border-[#D5CBBF] bg-[#FDFBF8] px-3 py-2 text-[13px] text-[#221912] focus:border-[#EA6E20] focus:outline-none focus:ring-2 focus:ring-[#FC8019]/20"
               autoFocus
             />
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setEditingAddress(false)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#CFC2AF] bg-[#F8F3EB] px-2.5 py-1 text-[12px] font-medium text-[#59483C] hover:bg-[#E7DDCD]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#DDD5C9] bg-[#FDFBF8] px-2.5 py-1 text-[12px] font-medium text-[#59483C] hover:bg-[#F0EBE3]"
               >
                 <X className="h-3.5 w-3.5" />
                 Cancel
@@ -144,7 +144,7 @@ export default function DietProfileCard() {
               <button
                 type="button"
                 onClick={saveAddress}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#DE6218] px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-[#C95212]"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#EA6E20] px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-[#D85E16]"
               >
                 <Check className="h-3.5 w-3.5" />
                 Save
@@ -166,7 +166,7 @@ export default function DietProfileCard() {
               type="button"
               onClick={startEdit}
               aria-label="Edit delivery address"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#DDD2C2] bg-[#F8F3EB] text-[#746254] transition-colors hover:border-[#DE6218] hover:text-[#DE6218]"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E8E1D7] bg-[#FDFBF8] text-[#746254] transition-colors hover:border-[#EA6E20] hover:text-[#EA6E20]"
             >
               <Pencil className="h-3.5 w-3.5" />
             </button>

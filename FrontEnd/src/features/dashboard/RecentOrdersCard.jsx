@@ -14,7 +14,7 @@ export default function RecentOrdersCard() {
       </h2>
 
       {displayOrders.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#CFC2AF] bg-[#EFE7DA] px-4 py-8 text-center">
+        <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#DDD5C9] bg-[#F5F1EB] px-4 py-8 text-center">
           <ClipboardList className="h-7 w-7 text-[#8F7E70]" strokeWidth={1.7} />
           <p className="mt-2.5 text-[14px] font-semibold text-[#4D3E33]">No orders yet</p>
           <p className="mt-0.5 text-[12.5px] text-[#746254]">
@@ -23,17 +23,17 @@ export default function RecentOrdersCard() {
           <button
             type="button"
             onClick={() => setActiveTab("menus")}
-            className="mt-3 rounded-lg bg-[#DE6218] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#C95212]"
+            className="mt-3 rounded-lg bg-[#EA6E20] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#D85E16]"
           >
             Explore Menus
           </button>
         </div>
       ) : (
-        <ul className="mt-3 divide-y divide-[#F1F1F1]">
+        <ul className="mt-4 space-y-3">
           {displayOrders.map((order) => (
             <li
               key={order.orderId}
-              className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-2 last:pb-1 sm:flex-nowrap"
+              className="twiggy-order-row flex flex-wrap items-center justify-between gap-3 p-3.5 sm:flex-nowrap"
             >
               <div className="flex min-w-0 flex-1 items-center gap-3.5">
                 <DishThumbnail type={cuisineToThumb(order.cuisine)} />
@@ -45,27 +45,27 @@ export default function RecentOrdersCard() {
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-4 sm:gap-5">
+              <div className="flex shrink-0 items-center gap-3.5 sm:gap-4">
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                     order.status === "CANCELLED"
-                      ? "bg-[#F5DFDD] text-rose-700"
+                      ? "border-[#EBC8C4] bg-[#FBEAE8] text-rose-700"
                       : order.status === "DELIVERED"
-                        ? "bg-[#E1EFE4] text-[#1F7A44]"
-                        : "bg-[#F5E2CE] text-[#A8400B]"
+                        ? "border-[#C5E0CC] bg-[#EAF5ED] text-[#1E8248]"
+                        : "border-[#EBBF9A] bg-[#FAECE0] text-[#B84A0C]"
                   }`}
                 >
                   {order.status.replaceAll("_", " ")}
                 </span>
 
-                <span className="min-w-[46px] text-right text-[14px] font-semibold text-[#221912]">
+                <span className="twiggy-num min-w-[48px] text-right text-[14px] font-bold text-[#221912]">
                   ₹{order.total}
                 </span>
 
                 <button
                   type="button"
                   onClick={() => reorderRecent(order)}
-                  className="rounded-lg border border-[#E2AE82] bg-[#F8F3EB] px-3.5 py-1.5 text-[13px] font-semibold text-[#A8400B] transition-colors hover:bg-[#F5E2CE]"
+                  className="rounded-lg border border-[#EBBF9A] bg-[#FDFBF8] px-3.5 py-1.5 text-[13px] font-semibold text-[#B84A0C] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#EA6E20] hover:bg-[#FAECE0] hover:shadow-sm"
                 >
                   Reorder
                 </button>

@@ -87,7 +87,7 @@ export function VoiceMicButton({
         disabled
         title="Voice input requires Chrome or Edge"
         aria-label="Voice input unavailable in this browser"
-        className="inline-flex h-11 w-11 shrink-0 cursor-not-allowed items-center justify-center rounded-xl border border-[#DDD2C2] bg-[#E7DDCD] text-[#8F7E70]"
+        className="inline-flex h-11 w-11 shrink-0 cursor-not-allowed items-center justify-center rounded-xl border border-[#E8E1D7] bg-[#F0EBE3] text-[#8F7E70]"
       >
         <Mic className="h-4 w-4" />
       </button>
@@ -195,8 +195,8 @@ export function VoiceMicButton({
       }
       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-all disabled:opacity-50 ${
         listening
-          ? "border-rose-500 bg-[#F5DFDD] text-rose-600 ring-2 ring-rose-200"
-          : "border-[#DDD2C2] bg-[#F8F3EB] text-[#59483C] hover:border-[#DE6218] hover:text-[#DE6218]"
+          ? "border-rose-500 bg-[#FBEAE8] text-rose-600 ring-2 ring-rose-200"
+          : "border-[#E8E1D7] bg-[#FDFBF8] text-[#59483C] hover:border-[#EA6E20] hover:text-[#EA6E20]"
       }`}
     >
       {listening ? <Square className="h-3.5 w-3.5 fill-current" /> : <Mic className="h-4 w-4" />}
@@ -217,8 +217,8 @@ export function VoiceReplyToggle({ enabled, onToggle }) {
       aria-pressed={enabled}
       className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-[11.5px] font-semibold transition-colors ${
         enabled
-          ? "border-[#DE6218] bg-[#F5E2CE] text-[#A8400B]"
-          : "border-[#DDD2C2] bg-[#F8F3EB] text-[#746254] hover:bg-[#EFE7DA]"
+          ? "border-[#EA6E20] bg-[#FAECE0] text-[#B84A0C]"
+          : "border-[#E8E1D7] bg-[#FDFBF8] text-[#746254] hover:bg-[#F5F1EB]"
       }`}
     >
       {enabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}

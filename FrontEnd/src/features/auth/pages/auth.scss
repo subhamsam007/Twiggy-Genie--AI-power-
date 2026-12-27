@@ -5,11 +5,11 @@
   justify-content: center;
   padding: 1.5rem;
   color: var(--text-primary);
-  background-color: #e6dcd0;
+  background-color: #f4efe8;
   background-image:
-    radial-gradient(ellipse 75% 55% at 12% 8%, rgba(226, 114, 42, 0.14), transparent 60%),
-    radial-gradient(ellipse 65% 50% at 92% 90%, rgba(208, 128, 66, 0.15), transparent 60%),
-    radial-gradient(ellipse 58% 46% at 82% 8%, rgba(44, 122, 74, 0.06), transparent 56%);
+    radial-gradient(ellipse 75% 55% at 12% 8%, rgba(245, 138, 66, 0.11), transparent 60%),
+    radial-gradient(ellipse 65% 50% at 92% 90%, rgba(226, 152, 92, 0.12), transparent 60%),
+    radial-gradient(ellipse 58% 46% at 82% 8%, rgba(44, 140, 82, 0.045), transparent 56%);
 }
 
 .auth-shell {
@@ -33,19 +33,19 @@
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
 }
 
-/* LEFT WARM APRICOT-TO-TERRACOTTA-CREAM HERO CARD */
+/* LEFT LUMINOUS SOFT CREAM-PEACH HERO CARD */
 .auth-hero {
   position: relative;
   overflow: hidden;
   border-radius: 22px;
-  border: 1px solid rgba(196, 112, 52, 0.24);
+  border: 1px solid rgba(218, 132, 68, 0.2);
   background:
-    radial-gradient(circle at 50% 24%, rgba(252, 245, 236, 0.72) 0%, rgba(246, 224, 198, 0.38) 46%, transparent 74%),
-    linear-gradient(170deg, #f7ebdc 0%, #f1d9be 52%, #e8be96 100%);
+    radial-gradient(circle at 50% 24%, rgba(255, 252, 247, 0.82) 0%, rgba(252, 236, 218, 0.45) 46%, transparent 74%),
+    linear-gradient(170deg, #fcf5eb 0%, #f8e7d3 52%, #f1d3b5 100%);
   box-shadow:
-    0 1px 0 rgba(255, 248, 238, 0.78) inset,
-    0 10px 26px -10px rgba(140, 68, 22, 0.18),
-    0 26px 52px -22px rgba(68, 42, 20, 0.14);
+    0 1px 0 rgba(255, 253, 250, 0.86) inset,
+    0 10px 26px -10px rgba(176, 86, 26, 0.14),
+    0 24px 48px -22px rgba(68, 46, 26, 0.1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -59,7 +59,7 @@
   position: absolute;
   inset: auto -20% -28% -20%;
   height: 50%;
-  background: radial-gradient(ellipse at center, rgba(214, 108, 38, 0.2), transparent 68%);
+  background: radial-gradient(ellipse at center, rgba(242, 132, 54, 0.18), transparent 68%);
   pointer-events: none;
 }
 
@@ -93,7 +93,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 16px 26px rgba(140, 68, 22, 0.2));
+  filter: drop-shadow(0 16px 24px rgba(176, 86, 26, 0.16));
   animation: auth-float 4.2s ease-in-out infinite;
 
   img {
@@ -109,7 +109,7 @@
   font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #2c1e15;
+  color: #2b1e15;
 }
 
 .auth-hero-title {
@@ -118,17 +118,17 @@
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.03em;
-  color: #22160f;
+  color: #21160f;
 }
 
 .auth-hero-subtitle {
   margin: 0 0 1.4rem;
   font-size: 0.94rem;
   line-height: 1.5;
-  color: #5a4435;
+  color: #5c493b;
 }
 
-/* Stacked soft cream pill badges */
+/* Stacked airy cream pill badges */
 .auth-feature-pills {
   list-style: none;
   margin: 0 0 1.6rem;
@@ -147,32 +147,32 @@
     font-size: 0.84rem;
     font-weight: 600;
     color: #36251a;
-    background: rgba(250, 243, 233, 0.82);
-    border: 1px solid rgba(255, 248, 238, 0.88);
+    background: rgba(255, 251, 245, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.92);
     box-shadow:
-      0 1px 0 rgba(255, 250, 242, 0.85) inset,
-      0 4px 12px -4px rgba(132, 62, 18, 0.16);
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 4px 12px -4px rgba(154, 72, 22, 0.12);
     backdrop-filter: blur(8px);
 
     svg {
-      color: #b25216;
+      color: #c25e1a;
       flex-shrink: 0;
     }
   }
 }
 
-/* Floating cream quote card */
+/* Floating soft porcelain quote card */
 .auth-quote-card {
   width: 100%;
   padding: 1rem 1.15rem;
   border-radius: 16px;
   text-align: left;
-  background: rgba(250, 243, 233, 0.84);
-  border: 1px solid rgba(255, 248, 238, 0.9);
+  background: rgba(255, 251, 245, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow:
-    0 1px 0 rgba(255, 250, 242, 0.88) inset,
-    0 10px 26px -10px rgba(132, 62, 18, 0.18),
-    0 2px 6px rgba(68, 42, 20, 0.05);
+    0 1px 0 rgba(255, 255, 255, 0.92) inset,
+    0 10px 24px -10px rgba(154, 72, 22, 0.14),
+    0 2px 6px rgba(68, 46, 26, 0.04);
   backdrop-filter: blur(10px);
 }
 
@@ -180,7 +180,7 @@
   display: block;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #2b1c12;
+  color: #2b1d13;
   margin-bottom: 0.3rem;
 }
 
@@ -188,19 +188,19 @@
   margin: 0;
   font-size: 0.86rem;
   line-height: 1.5;
-  color: #523e30;
+  color: #544235;
 }
 
-/* RIGHT SOFT-IVORY FORM CARD (minimalistic, warm, low-glare) */
+/* RIGHT LIGHT WARM PORCELAIN FORM CARD */
 .auth-card {
-  background: linear-gradient(180deg, #f9f4ec 0%, #f2ebe0 100%);
+  background: linear-gradient(180deg, #fefcfa 0%, #faf6f0 100%);
   border-radius: 22px;
-  border: 1px solid rgba(68, 48, 32, 0.11);
+  border: 1px solid rgba(74, 56, 40, 0.09);
   box-shadow:
-    0 1px 0 rgba(255, 250, 244, 0.85) inset,
-    0 2px 4px rgba(68, 42, 20, 0.05),
-    0 14px 32px -12px rgba(68, 42, 20, 0.11),
-    0 30px 58px -28px rgba(54, 34, 18, 0.11);
+    0 1px 0 rgba(255, 255, 255, 0.94) inset,
+    0 2px 4px rgba(68, 46, 26, 0.04),
+    0 14px 30px -12px rgba(68, 46, 26, 0.085),
+    0 28px 54px -26px rgba(54, 36, 20, 0.08);
   padding: 1.65rem 2.75rem 2.15rem;
   display: flex;
   flex-direction: column;
@@ -225,14 +225,14 @@
   font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: -0.025em;
-  color: #221912;
+  color: #241c16;
 
   img {
     width: 40px;
     height: 40px;
     border-radius: 11px;
     display: block;
-    box-shadow: 0 4px 10px -3px rgba(196, 77, 14, 0.25);
+    box-shadow: 0 4px 10px -3px rgba(214, 92, 20, 0.22);
   }
 }
 
@@ -249,13 +249,13 @@
   font-size: clamp(1.55rem, 2.2vw, 1.82rem);
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #221912;
+  color: #241c16;
 }
 
 .auth-card-subtitle {
   margin: 0 0 1.4rem;
   font-size: 0.92rem;
-  color: #6b594c;
+  color: #706257;
 }
 
 /* ALERT */
@@ -303,7 +303,7 @@
   label {
     font-size: 0.84rem;
     font-weight: 600;
-    color: #36281e;
+    color: #362a21;
   }
 
   input,
@@ -311,41 +311,41 @@
     width: 100%;
     height: 43px;
     padding: 0 0.88rem;
-    border: 1px solid #d5c8b7;
+    border: 1px solid #e1d8cb;
     border-radius: 10px;
-    background: #efe8dc;
-    color: #221912;
+    background: #f5f1eb;
+    color: #241c16;
     font-size: 0.92rem;
-    box-shadow: 0 1px 2px rgba(68, 42, 20, 0.05) inset;
+    box-shadow: 0 1px 2px rgba(68, 46, 26, 0.03) inset;
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 
     &::placeholder {
-      color: #8f7e70;
+      color: #96877a;
     }
 
     &:hover:not(:disabled):not(:focus) {
-      border-color: #bfa993;
-      background: #f5efe6;
+      border-color: #cfc1ae;
+      background: #f9f6f1;
     }
 
     &:focus {
       outline: none;
-      background: #fbf7f1;
-      border-color: #de6218;
-      box-shadow: 0 0 0 3px rgba(222, 98, 24, 0.16);
+      background: #ffffff;
+      border-color: #ea6e20;
+      box-shadow: 0 0 0 3px rgba(234, 110, 32, 0.15);
     }
 
     &[aria-invalid="true"] {
       border-color: var(--error-text);
 
       &:focus {
-        box-shadow: 0 0 0 3px rgba(150, 34, 30, 0.12);
+        box-shadow: 0 0 0 3px rgba(163, 38, 34, 0.11);
       }
     }
 
     &:disabled {
-      background: #e5dac9;
-      color: #746254;
+      background: #ece6dc;
+      color: #706257;
       cursor: not-allowed;
     }
   }
@@ -371,7 +371,7 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #746254;
+  color: #706257;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -379,12 +379,12 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 
   &:hover:not(:disabled) {
-    color: #221912;
-    background: rgba(68, 48, 32, 0.07);
+    color: #241c16;
+    background: rgba(74, 56, 40, 0.06);
   }
 
   &:focus-visible {
-    outline: 2px solid #de6218;
+    outline: 2px solid #ea6e20;
     outline-offset: 1px;
   }
 
@@ -410,7 +410,7 @@
 .auth-select-icon {
   position: absolute;
   left: 0.78rem;
-  color: #746254;
+  color: #706257;
   pointer-events: none;
   display: inline-flex;
 }
@@ -418,7 +418,7 @@
 .auth-select-chevron {
   position: absolute;
   right: 0.72rem;
-  color: #746254;
+  color: #706257;
   pointer-events: none;
   display: inline-flex;
 }
@@ -441,11 +441,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #e7ddcd;
-  border: 1px solid #d5c8b7;
+  background: #eee8df;
+  border: 1px solid #e1d8cb;
   border-right: none;
   border-radius: 10px 0 0 10px;
-  color: #5e4d40;
+  color: #5e4f44;
   font-size: 0.94rem;
   font-weight: 600;
 }
@@ -458,7 +458,7 @@
 
 .auth-field-help {
   font-size: 0.78rem;
-  color: #746254;
+  color: #706257;
 }
 
 /* ROUNDED PILL DIET & ALLERGEN CHIPS */
@@ -471,7 +471,7 @@
   legend {
     font-size: 0.84rem;
     font-weight: 600;
-    color: #36281e;
+    color: #362a21;
     margin-bottom: 0.45rem;
     padding: 0;
   }
@@ -490,14 +490,14 @@
   gap: 0.36rem;
   padding: 0.4rem 0.92rem;
   border-radius: 999px;
-  border: 1px solid #d2c4b3;
-  background: #efe8dc;
-  color: #4d3e33;
+  border: 1px solid #ddd4c6;
+  background: #f6f2eb;
+  color: #4f4136;
   font-size: 0.83rem;
   font-weight: 500;
   cursor: pointer;
   user-select: none;
-  box-shadow: 0 1px 2px rgba(68, 42, 20, 0.04);
+  box-shadow: 0 1px 2px rgba(68, 46, 26, 0.03);
   transition:
     border-color 0.16s ease,
     background-color 0.16s ease,
@@ -515,31 +515,31 @@
   }
 
   &:hover {
-    border-color: #b7a28c;
-    background: #f6f0e6;
-    color: #221912;
+    border-color: #c5b6a3;
+    background: #fcfaf6;
+    color: #241c16;
     transform: translateY(-1px);
   }
 
   &:has(input:focus-visible) {
-    box-shadow: 0 0 0 3px rgba(222, 98, 24, 0.22);
-    border-color: #de6218;
+    box-shadow: 0 0 0 3px rgba(234, 110, 32, 0.22);
+    border-color: #ea6e20;
   }
 
   &.is-selected {
-    border-color: #2d8650;
-    background: #dfeee2;
-    color: #196135;
+    border-color: #2a8c52;
+    background: #e9f6ed;
+    color: #186637;
     font-weight: 600;
-    box-shadow: 0 2px 8px -2px rgba(31, 122, 68, 0.2);
+    box-shadow: 0 2px 8px -2px rgba(30, 130, 72, 0.18);
   }
 
   &.is-selected-orange {
-    border-color: #d6651c;
-    background: #f6e0cc;
-    color: #9f3c0a;
+    border-color: #e47124;
+    background: #fcebdb;
+    color: #ad430b;
     font-weight: 600;
-    box-shadow: 0 2px 8px -2px rgba(206, 82, 16, 0.2);
+    box-shadow: 0 2px 8px -2px rgba(228, 113, 36, 0.18);
   }
 }
 
@@ -550,7 +550,7 @@
   color: currentColor;
 }
 
-/* TERRACOTTA SPICE SUBMIT BUTTON WITH SHEEN HOVER */
+/* LIVELY SPICE ORANGE SUBMIT BUTTON WITH SHEEN HOVER */
 .auth-submit-btn {
   position: relative;
   overflow: hidden;
@@ -559,8 +559,8 @@
   height: 46px;
   border: none;
   border-radius: 11px;
-  background: linear-gradient(180deg, #ee782a 0%, #d85a14 100%);
-  color: #fffaf5;
+  background: linear-gradient(180deg, #f68534 0%, #e4661a 100%);
+  color: #ffffff;
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -570,9 +570,9 @@
   gap: 0.45rem;
   cursor: pointer;
   box-shadow:
-    0 1px 0 rgba(255, 244, 232, 0.3) inset,
-    0 1px 2px rgba(138, 48, 14, 0.24),
-    0 10px 22px -6px rgba(196, 77, 14, 0.42);
+    0 1px 0 rgba(255, 248, 240, 0.32) inset,
+    0 1px 2px rgba(154, 58, 16, 0.2),
+    0 10px 20px -6px rgba(234, 110, 32, 0.38);
   transition:
     background 0.16s ease,
     transform 0.16s var(--ease-spring),
@@ -585,7 +585,7 @@
     background: linear-gradient(
       115deg,
       transparent 20%,
-      rgba(255, 248, 238, 0.26) 50%,
+      rgba(255, 252, 246, 0.26) 50%,
       transparent 80%
     );
     transform: translateX(-120%);
@@ -594,11 +594,11 @@
   }
 
   &:hover:not(:disabled) {
-    background: linear-gradient(180deg, #e56a1e 0%, #bc450b 100%);
+    background: linear-gradient(180deg, #ee7826 0%, #cb520e 100%);
     box-shadow:
-      0 1px 0 rgba(255, 246, 236, 0.34) inset,
-      0 2px 4px rgba(138, 48, 14, 0.28),
-      0 14px 28px -6px rgba(178, 62, 12, 0.48);
+      0 1px 0 rgba(255, 250, 244, 0.36) inset,
+      0 2px 4px rgba(154, 58, 16, 0.24),
+      0 14px 26px -6px rgba(204, 86, 16, 0.44);
     transform: translateY(-1px);
 
     &::before {
@@ -611,7 +611,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #8f3208;
+    outline: 2px solid #9a3d0a;
     outline-offset: 2px;
   }
 
@@ -625,8 +625,8 @@
 .auth-btn-spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 248, 240, 0.4);
-  border-top-color: #fffaf5;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
   border-radius: 50%;
   animation: auth-spin 0.75s linear infinite;
 }
@@ -636,7 +636,7 @@
   margin: 1.15rem 0 0;
   text-align: center;
   font-size: 0.875rem;
-  color: #6b594c;
+  color: #706257;
 }
 
 .auth-switch-text--inline {
@@ -646,12 +646,12 @@
 }
 
 .auth-switch-link {
-  color: #cc5211;
+  color: #dc5f14;
   font-weight: 600;
   transition: color 0.15s ease;
 
   &:hover {
-    color: #9f3c0a;
+    color: #b5480b;
     text-decoration: underline;
   }
 }
