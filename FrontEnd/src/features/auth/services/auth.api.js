@@ -1,13 +1,15 @@
+import { getAuthHeaders } from "./token.js";
+
 const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     credentials: "include",
-    headers: {
+    headers: getAuthHeaders({
       "Content-Type": "application/json",
       ...options.headers,
-    },
+    }),
   });
 
   let data = null;

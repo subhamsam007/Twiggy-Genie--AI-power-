@@ -64,11 +64,49 @@ export function evaluateGuardrails(cartItems, profile) {
   };
 }
 
+const VALID_TABS = new Set(["dashboard", "menus", "chat", "cart", "group", "orders", "settings"]);
+
+function getTabFromUrl() {
+  try {
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    return tab && VALID_TABS.has(tab) ? tab : "dashboard";
+  } catch {
+    return "dashboard";
+  }
+}
+
 export function AppProvider({ children }) {
   const { user: authUser, handleLogout, refreshUser } = useAuth();
 
   const [profileOverrides, setProfileOverrides] = useState({});
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setActiveTabState] = useState(() => getTabFromUrl());
+
+  const setActiveTab = useCallback((nextTab) => {
+    const target = VALID_TABS.has(nextTab) ? nextTab : "dashboard";
+    setActiveTabState((prev) => {
+      if (prev === target) return prev;
+      try {
+        const url = new URL(window.location.href);
+        if (target === "dashboard") {
+          url.searchParams.delete("tab");
+        } else {
+          url.searchParams.set("tab", target);
+        }
+        window.history.pushState({ tab: target }, "", url.toString());
+      } catch {
+        // ignore history API errors
+      }
+      return target;
+    });
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveTabState(getTabFromUrl());
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
   const [cartItems, setCartItems] = useState([]);
   const [recentOrdersRaw, setRecentOrders] = useState([]);
   const [nowMs, setNowMs] = useState(() => Date.now());

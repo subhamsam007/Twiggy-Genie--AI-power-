@@ -1,3 +1,5 @@
+import { getAuthHeaders } from "../features/auth/services/token.js";
+
 const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 function toQueryString(params = {}) {
@@ -15,10 +17,10 @@ async function apiRequest(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     credentials: "include",
-    headers: {
+    headers: getAuthHeaders({
       "Content-Type": "application/json",
       ...options.headers,
-    },
+    }),
   });
 
   let data = null;
@@ -135,10 +137,10 @@ export async function streamChatMessageApi(message, history = [], onEvent = () =
   const response = await fetch(`${API_BASE_URL}/api/chat/stream`, {
     method: "POST",
     credentials: "include",
-    headers: {
+    headers: getAuthHeaders({
       "Content-Type": "application/json",
       Accept: "text/event-stream",
-    },
+    }),
     body: JSON.stringify({ message, history }),
   });
 
@@ -229,7 +231,7 @@ export function streamOrderTrackingApi(orderId, onUpdate, onDone) {
         {
           method: "GET",
           credentials: "include",
-          headers: { Accept: "text/event-stream" },
+          headers: getAuthHeaders({ Accept: "text/event-stream" }),
           signal: controller.signal,
         }
       );

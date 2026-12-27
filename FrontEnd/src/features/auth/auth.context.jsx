@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AuthContext } from "./auth-context.js";
 import { getCurrentUser, loginUser, logoutUser, registerUser } from "./services/auth.api.js";
+import { clearStoredToken, setStoredToken } from "./services/token.js";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -11,7 +12,10 @@ export function AuthProvider({ children }) {
     try {
       const data = await getCurrentUser();
       setUser(data?.user ?? null);
-    } catch {
+    } catch (err) {
+      if (err?.status === 401) {
+        clearStoredToken();
+      }
       setUser(null);
     } finally {
       setLoading(false);
@@ -26,6 +30,9 @@ export function AuthProvider({ children }) {
     setAuthActionLoading(true);
     try {
       const data = await loginUser(credentials);
+      if (data?.token) {
+        setStoredToken(data.token);
+      }
       setUser(data?.user ?? null);
       return data;
     } finally {
@@ -37,6 +44,9 @@ export function AuthProvider({ children }) {
     setAuthActionLoading(true);
     try {
       const data = await registerUser(payload);
+      if (data?.token) {
+        setStoredToken(data.token);
+      }
       setUser(data?.user ?? null);
       return data;
     } finally {
@@ -49,6 +59,7 @@ export function AuthProvider({ children }) {
     try {
       await logoutUser();
     } finally {
+      clearStoredToken();
       setUser(null);
       setAuthActionLoading(false);
     }
