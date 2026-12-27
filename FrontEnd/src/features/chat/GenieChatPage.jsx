@@ -693,10 +693,10 @@ export default function GenieChatPage() {
             />
             <VoiceMicButton
               lang={voiceLang}
+              currentText={input}
               disabled={isStreaming}
               onTranscript={(spoken) => {
                 setInput(spoken);
-                submitMessage(spoken);
               }}
             />
             <button

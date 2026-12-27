@@ -7,19 +7,22 @@
  *   external dependencies.
  *
  * WHAT THIS FILE IS USED FOR:
- *   Lets users speak their food order in Indian English (`en-IN`) or Hinglish
- *   / Hindi (`hi-IN`) straight into Genie Chat, and hear Genie read replies
- *   aloud.
+ *   Lets users click the mic once, speak their FULL order in Indian English
+ *   (`en-IN`) or Hinglish/Hindi (`hi-IN`), click the mic again to stop,
+ *   review/edit the transcript inside the chat input box, and manually click
+ *   Send when ready (never auto-submits).
  *
  * WHAT THIS FILE DOES:
- *   - Exports `speakText(text, lang)` for text-to-speech playback.
- *   - Exports `VoiceMicButton` for starting/stopping live voice transcription.
- *   - Exports `VoiceReplyToggle` to toggle automatic spoken replies.
+ *   - Uses `continuous: true` and `interimResults: true` so pauses don't cut
+ *     off after 1-2 words.
+ *   - Auto-restarts if the browser temporarily ends the stream before the user
+ *     clicks Stop.
+ *   - Exports `speakText`, `stopSpeaking`, `VoiceMicButton`, `VoiceReplyToggle`.
  * ============================================================================
  */
 
-import { useRef, useState } from "react";
-import { Mic, MicOff, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Mic, Square, Volume2, VolumeX } from "lucide-react";
 
 const SpeechRecognitionImpl =
   typeof window !== "undefined"
@@ -54,9 +57,28 @@ export function stopSpeaking() {
   }
 }
 
-export function VoiceMicButton({ onTranscript, disabled = false, lang = "en-IN" }) {
+export function VoiceMicButton({
+  currentText = "",
+  onTranscript,
+  disabled = false,
+  lang = "en-IN",
+}) {
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef(null);
+  const userStoppedRef = useRef(true);
+  const baseTextRef = useRef("");
+  const finalTranscriptRef = useRef("");
+
+  useEffect(() => {
+    return () => {
+      userStoppedRef.current = true;
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore cleanup error
+      }
+    };
+  }, []);
 
   if (!SpeechRecognitionImpl) {
     return (
@@ -65,32 +87,69 @@ export function VoiceMicButton({ onTranscript, disabled = false, lang = "en-IN" 
         disabled
         title="Voice input requires Chrome or Edge"
         aria-label="Voice input unavailable in this browser"
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#EAEAEA] bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed"
+        className="inline-flex h-11 w-11 shrink-0 cursor-not-allowed items-center justify-center rounded-xl border border-[#EAEAEA] bg-[#F3F4F6] text-[#9CA3AF]"
       >
-        <MicOff className="h-4 w-4" />
+        <Mic className="h-4 w-4" />
       </button>
     );
   }
 
-  const toggleListening = () => {
-    if (listening) {
-      recognitionRef.current?.stop();
-      setListening(false);
-      return;
-    }
-
+  const startRecognitionSession = () => {
     const recognition = new SpeechRecognitionImpl();
     recognition.lang = lang;
-    recognition.interimResults = false;
+    recognition.continuous = true;
+    recognition.interimResults = true;
     recognition.maxAlternatives = 1;
 
-    recognition.onstart = () => setListening(true);
-    recognition.onerror = () => setListening(false);
-    recognition.onend = () => setListening(false);
+    recognition.onstart = () => {
+      setListening(true);
+    };
+
     recognition.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript?.trim();
-      if (transcript) {
-        onTranscript?.(transcript);
+      let interim = "";
+      let sessionFinal = "";
+
+      for (let i = 0; i < event.results.length; i++) {
+        const chunk = event.results[i][0]?.transcript ?? "";
+        if (event.results[i].isFinal) {
+          sessionFinal += `${chunk} `;
+        } else {
+          interim += chunk;
+        }
+      }
+
+      const combined = [baseTextRef.current, finalTranscriptRef.current, sessionFinal, interim]
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      // Track latest finalized chunk so auto-restart never loses earlier words
+      recognition._lastFinal = sessionFinal.trim();
+      onTranscript?.(combined);
+    };
+
+    recognition.onerror = (event) => {
+      // "no-speech" is harmless while user pauses to think — keep listening
+      if (event.error === "no-speech") return;
+      userStoppedRef.current = true;
+      setListening(false);
+    };
+
+    recognition.onend = () => {
+      // Save whatever was finalized during this segment before any auto-restart
+      if (!userStoppedRef.current) {
+        try {
+          if (recognition._lastFinal) {
+            finalTranscriptRef.current = `${finalTranscriptRef.current} ${recognition._lastFinal}`.trim();
+          }
+          recognitionRef.current = null;
+          startRecognitionSession();
+        } catch {
+          userStoppedRef.current = true;
+          setListening(false);
+        }
+      } else {
+        setListening(false);
       }
     };
 
@@ -98,21 +157,49 @@ export function VoiceMicButton({ onTranscript, disabled = false, lang = "en-IN" 
     recognition.start();
   };
 
+  const toggleListening = () => {
+    if (listening) {
+      // User explicitly pressed Stop -> keep full transcript in input box, do NOT submit
+      userStoppedRef.current = true;
+      setListening(false);
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore stop error
+      }
+      return;
+    }
+
+    // Start fresh continuous recording (preserving any text already typed)
+    userStoppedRef.current = false;
+    baseTextRef.current = currentText.trim();
+    finalTranscriptRef.current = "";
+    startRecognitionSession();
+  };
+
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={toggleListening}
-      aria-label={listening ? "Stop voice ordering" : "Start voice ordering"}
+      aria-label={
+        listening
+          ? "Stop recording and review transcript"
+          : "Start voice recording"
+      }
       aria-pressed={listening}
-      title={listening ? "Listening... click to stop" : `Speak order (${lang})`}
+      title={
+        listening
+          ? "Recording... tap again to stop and review before sending"
+          : `Tap to speak full order (${lang})`
+      }
       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-all disabled:opacity-50 ${
         listening
-          ? "animate-pulse border-rose-400 bg-rose-50 text-rose-600 shadow-sm"
+          ? "border-rose-500 bg-rose-50 text-rose-600 ring-2 ring-rose-200"
           : "border-[#EAEAEA] bg-white text-[#4B5563] hover:border-[#FC8019] hover:text-[#FC8019]"
       }`}
     >
-      {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+      {listening ? <Square className="h-3.5 w-3.5 fill-current" /> : <Mic className="h-4 w-4" />}
     </button>
   );
 }
