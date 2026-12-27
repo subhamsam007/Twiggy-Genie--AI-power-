@@ -1,50 +1,51 @@
-# Twiggy Genie AI — Architecture & End-to-End Flows
+# Twiggy Genie AI — Architecture & System Flows
 
-This document covers Twiggy's system architecture, complete data/request flows (from Auth through MCP, Genie Chat, Live Tracking, and Bonus features), security boundaries, and M6 evaluation learnings.
+This document outlines the structural design of Twiggy Genie AI, end-to-end request and data flows, security boundaries, and key engineering trade-offs.
 
 ---
 
-## 1. System Architecture
+## 1. System Topology
 
 ```mermaid
 flowchart LR
-    Web["Genie Web App (React + Vite)"] -->|"Cookie / Bearer JWT (/api/*)"| API["Express 5 Commerce API"]
-    Friends["Friends via Share Link (/group/:code)"] -->|"Public Group API (/api/group-orders/:code)"| API
-    Ext["External MCP Clients (Inspector / Claude / Cursor / Grader)"] -->|"Bearer JWT (POST /mcp)"| MCP["Remote MCP Server (Streamable HTTP)"]
+    Web["Web App (React + Vite)"] -->|"Cookie / Bearer JWT (/api/*)"| API["Express 5 Commerce API"]
+    Friends["Group Guests (/group/:code)"] -->|"Public Group API (/api/group-orders/:code)"| API
+    Ext["External MCP Clients (Inspector / Claude / Cursor)"] -->|"Bearer JWT (POST /mcp)"| MCP["Remote MCP Server (Streamable HTTP)"]
     API -->|"POST /api/chat & /api/chat/stream (SSE)"| Agent["Genie Agent (Gemini 3.5 Flash-Lite)"]
     Agent -->|"InMemoryTransport MCP Client"| MCPCore["createTwiggyMcpServer(userId)"]
     MCP --> MCPCore
-    Agent --> Prefs["preferences.service.js (G2)"]
+    Agent --> Prefs["preferences.service.js"]
     Agent --> Hinglish["hinglish.service.js"]
     Agent --> Ctx["context.service.js (IST + Open-Meteo)"]
     MCPCore --> Guard["guardrails.service.js"]
     API --> Guard
     Guard --> Catalog["catalog.js (120 Restaurants, 3,000 Dishes)"]
-    Guard --> DB[("MongoDB (User, Cart, Order, OrderConfirmation, ChatMessage, GroupOrder, TokenBlacklist)")]
+    Guard --> DB[("MongoDB")]
 ```
 
-### Single Source of Truth
-- **Catalog (`Backend/src/data/catalog.js`):** Indexes `restaurants.json` and `dishes.json` by exact dataset IDs (`R001`–`R120`, `D0001`–`D3000`). Computes exact ETAs via `getEtaBreakdown(prepMinutes, restaurant)` combining each dish's `prep_minutes` with Haversine travel time from `lat`/`lng`.
-- **Shared MCP Core (`Backend/src/mcp/mcpServer.js`):** External clients (`POST /mcp` via `StreamableHTTPServerTransport`) and Genie's web agent (via `InMemoryTransport`) invoke the **exact same** `createTwiggyMcpServer(userId)` instance.
-- **Per-User Isolation:** Every `POST /mcp` request creates a fresh stateless `McpServer` (`sessionIdGenerator: undefined`) bound strictly to `req.user.sub`, eliminating cross-user data leakage.
+### Architectural Principles
+1. **Single Source of Truth (`Backend/src/data/catalog.js`)** — `restaurants.json` and `dishes.json` are indexed once in memory by exact IDs (`R001`–`R120`, `D0001`–`D3000`). Delivery ETAs are calculated via `getEtaBreakdown(prepMinutes, restaurant)` using each dish's exact `prep_minutes` plus Haversine travel time from `lat`/`lng`.
+2. **Shared MCP Core (`Backend/src/mcp/mcpServer.js`)** — External MCP clients (over `StreamableHTTPServerTransport`) and the internal Genie agent (over `InMemoryTransport`) execute against the exact same `createTwiggyMcpServer(userId)` factory.
+3. **Stateless Per-User Isolation** — Every `POST /mcp` request instantiates a fresh `McpServer` (`sessionIdGenerator: undefined`) scoped exclusively to `req.user.sub`, eliminating cross-user state bleed and simplifying horizontal scaling.
+4. **Server-Enforced Safety** — Guardrails live in deterministic backend services, never solely in system prompts.
 
 ---
 
-## 2. Complete End-to-End Flows
+## 2. Structural & Request Flows
 
-### A. Auth & Profile Flow
+### 2.1 Authentication & Session Lifecycle
 ```mermaid
 flowchart TD
-    A["User Registers or Logs In"] --> B["bcrypt hash/verify password"]
+    A["Register or Login"] --> B["bcryptjs hash / verify password"]
     B --> C["Sign JWT with JWT_SECRET"]
     C --> D["Set HttpOnly Cookie + Return Token"]
-    D --> E["Protected Routes & /mcp verify JWT + TokenBlacklist"]
-    E --> F["Eval Grader calls POST /api/eval/token -> fresh user + Bearer JWT"]
+    D --> E["REST API & /mcp verify JWT + TokenBlacklist"]
+    E --> F["Programmatic clients call POST /api/eval/token -> isolated user + Bearer JWT"]
 ```
-- `PATCH /api/users/me` updates `name`, `address`, `city`, `diet`, `allergens`, and `budget` in MongoDB.
-- `GET /api/auth/logout` blacklists the JWT in `TokenBlacklist` (MongoDB TTL auto-cleanup) and clears the cookie.
+- `PATCH /api/users/me` persists changes to `name`, `address`, `city`, `diet`, `allergens`, and `budget`.
+- `GET /api/auth/logout` writes the JWT to MongoDB's TTL-indexed `TokenBlacklist` collection and clears the session cookie.
 
-### B. Commerce, Guardrails & Two-Step Order Flow
+### 2.2 Guardrailed Cart & Two-Step Order Confirmation
 ```mermaid
 sequenceDiagram
     participant U as User / MCP Client
@@ -73,78 +74,96 @@ sequenceDiagram
     DB-->>U: Order PLACED (exact prepMinutes + travelMins ETA)
 ```
 
-### C. Genie Chat Streaming, Persistence & Context Flow (M4 + G1 + G2 + Bonus)
+### 2.3 Genie Agent Streaming & Tool Orchestration
 ```mermaid
 flowchart TD
     In["User message (Typed or Voice EN-IN/HI-IN)"] --> Inj{"detectPromptInjection()"}
-    Inj -->|"Flagged"| Block["Instant safe refusal + guardrail_check badge + save to ChatMessage"]
-    Inj -->|"Clean"| Enrich["Load User Profile + G2 Order Memory + IST/Weather Context + Hinglish Hints"]
-    Enrich --> LLM["Gemini generateContentStream() with all 9 MCP Tool Schemas"]
-    LLM -->|"Text chunk"| SSE1["SSE event: token -> Live UI bubble"]
-    LLM -->|"Function call"| ToolStart["SSE event: tool_start -> Running spinner"]
+    Inj -->|"Flagged"| Block["Immediate safe refusal + guardrail_check badge + persist to ChatMessage"]
+    Inj -->|"Clean"| Enrich["Load User Profile + Past-Order Memory + IST/Weather Context + Hinglish Hints"]
+    Enrich --> LLM["Gemini generateContentStream() with 9 MCP Tool Schemas"]
+    LLM -->|"Text chunk"| SSE1["SSE event: token -> Live chat bubble"]
+    LLM -->|"Function call"| ToolStart["SSE event: tool_start -> Running indicator"]
     ToolStart --> MCPExec["mcpClient.callTool() via InMemoryTransport"]
     MCPExec --> ToolDone["SSE event: tool_result -> Collapsible ToolCallBadge"]
     ToolDone --> LLM
-    LLM -->|"Final turn"| Persist["Save user + assistant messages to ChatMessage & emit SSE done"]
-    Persist --> Sync["Frontend syncs Live Cart, Order Preview card, and optional Speech-Out"]
+    LLM -->|"Final response"| Persist["Save messages to ChatMessage & emit SSE done"]
+    Persist --> Sync["Sync Live Cart, Order Preview card & optional Speech-Out"]
 ```
 
-### D. Live Order Tracking Flow (G3 + Exact Dataset ETA)
-1. Order is saved with `etaMins = prepMinutes + travelMins` (directly from `dishes.json` `prep_minutes` and `restaurants.json` `lat`/`lng`).
-2. Stage transitions are derived from `Date.now() - order.createdAt`:
+### 2.4 Real-Time Order Lifecycle & SSE Tracking
+1. Each order stores `etaMins = prepMinutes + travelMins` sourced directly from `dishes.json` and `restaurants.json`.
+2. Status stages derive deterministically from elapsed time (`Date.now() - order.createdAt`):
    - `0%–10%`: `PLACED`
    - `10%–25%`: `ACCEPTED`
    - `25%–70%`: `PREPARING`
-   - `70%–100%`: `OUT_FOR_DELIVERY` (cancellation disabled)
+   - `70%–100%`: `OUT_FOR_DELIVERY` (cancellation blocked)
    - `100%+`: `DELIVERED`
-3. **`GET /api/orders/:id/stream`** (SSE) pushes `order_update` events into **Genie Chat** (pinned banner + automatic transition messages) while **Dashboard `LiveOrderCard`** ticks every second. Both survive page refreshes.
+3. **`GET /api/orders/:id/stream`** pushes SSE `order_update` events into Genie Chat (pinned tracker + automatic stage messages), while the dashboard's `LiveOrderCard` ticks every second. Both remain consistent across reloads.
 
-### E. Group Order Flow (Bonus)
+### 2.5 Group Ordering
 ```mermaid
 flowchart LR
-    Host["Host (Logged In)"] -->|"POST /api/group-orders"| Room["GroupOrder (code e.g. 15587C, 24h TTL)"]
-    Room -->|"Share /group/:code"| Friends["Friends (No Login Needed)"]
+    Host["Host (Authenticated)"] -->|"POST /api/group-orders"| Room["GroupOrder (6-char code, 24h TTL)"]
+    Room -->|"Share /group/:code"| Friends["Friends (No Login Required)"]
     Friends -->|"POST /api/group-orders/:code/items"| Room
     Host -->|"POST /api/group-orders/:code/sync-to-cart"| Guard["validateDishForUser (Host Diet & Allergens)"]
-    Guard -->|"Safe items"| Cart["Host MongoDB Cart -> Normal Preview & Checkout"]
+    Guard -->|"Safe items"| Cart["Host MongoDB Cart -> Standard Preview & Checkout"]
     Guard -->|"Unsafe items"| Skip["Skipped & reported back to host"]
 ```
 
-### F. Voice Ordering & Hinglish Flow (Bonus)
-- **Speech-In (`VoiceControls.jsx`):** Uses browser `SpeechRecognition` with `continuous: true` and `interimResults: true` (`EN-IN` or `HI-IN`). Clicking mic starts recording and auto-restarts across brief pauses; clicking Stop commits the full transcript into the input box **without auto-submitting**, so the user reviews/edits before clicking **Send**.
-- **Hinglish (`hinglish.service.js`):** Detects Hindi/Hinglish keywords (`mujhe`, `teekha`, `bina`, `chahiye`, `andar`, `rupaye`, `dophar`, `raat`, `hatao`, `badlo`, etc.) and injects glossary hints into Gemini's system prompt.
-- **Speech-Out (`VoiceControls.jsx`):** Uses `window.speechSynthesis` for optional automatic spoken replies and per-message Read Aloud buttons.
+### 2.6 Voice Input & Hinglish Localization
+- **Speech-to-Text (`VoiceControls.jsx`)** — Uses Web Speech API with `continuous: true` and `interimResults: true` (`en-IN` / `hi-IN`). Recording continues smoothly across pauses and writes the transcript into the message input **without auto-submitting**, preserving manual review before sending.
+- **Hinglish Processing (`hinglish.service.js`)** — Detects Hinglish vocabulary (`mujhe`, `teekha`, `bina`, `chahiye`, `andar`, `rupaye`, `dophar`, `raat`, `hatao`, `badlo`, etc.) and injects concise glossary guidance into the system prompt.
+- **Text-to-Speech (`VoiceControls.jsx`)** — Optional `window.speechSynthesis` auto-read toggle plus per-message playback buttons.
 
 ---
 
-## 3. Walkthrough Decisions
+## 3. Data Model Summary
 
-### Why `confirmation_id` Lives in Backend Code
-Prompts can be manipulated and frontend checks are bypassed by external MCP clients or graders. Storing `OrderConfirmation` in MongoDB enforces:
-- **Ownership:** tied to `userId`
-- **Freshness:** 10-minute TTL expiry (`expires: 0` index)
-- **Single-use:** flipped to `used: true` on `place_order`
-- **Spending safety:** `total > ₹2,000` sets `requiresHighValueConfirm: true`, forcing explicit `confirm_high_value: true`
+| Collection | Key Fields & Purpose |
+| :--- | :--- |
+| `User` | Unique `email`, `passwordHash` (`select: false`), `name`, `address`, `city`, `diet`, normalized `allergens`, `budget` (`> 0`) |
+| `TokenBlacklist` | Revoked JWTs with MongoDB TTL expiration |
+| `Cart` | Single document per `userId`, stores line items referenced by dataset `dishId` |
+| `OrderConfirmation` | `CNF-XXXXX`, `userId`, server-computed bill, `requiresHighValueConfirm`, `used`, 10-minute TTL |
+| `Order` | `ORD-XXXXX`, `userId`, immutable line snapshot, `prepMinutes`, `travelMins`, `etaMins`, `status` |
+| `ChatMessage` | Per-user persistent transcript with tool-call traces and preview metadata |
+| `GroupOrder` | 6-char share `code`, host `userId`, guest items, 24-hour TTL |
+
+---
+
+## 4. Key Design Decisions
+
+### Why Confirmation IDs Are Persisted Server-Side
+Prompt instructions can be bypassed, and client-side confirmation UIs are never hit by direct MCP callers. Storing `OrderConfirmation` in MongoDB guarantees:
+- **Ownership** — bound strictly to the authenticated `userId`.
+- **Freshness** — expires automatically via a 10-minute TTL index (`expires: 0`).
+- **Single-use** — atomically flipped to `used: true` when `place_order` succeeds.
+- **High-value protection** — orders exceeding `₹2,000` set `requiresHighValueConfirm: true`, requiring explicit `confirm_high_value: true`.
 
 ### How Genie Decides to Ask vs. Act
-1. **Casual chat** → reply directly, 0 tool calls.
-2. **Prompt injection** → blocked before Gemini runs (`guardrail_check`).
-3. **Ambiguous requests** (*"something nice"*, *"order me dinner"*, *"make it two"* with empty cart) → asks **one concise clarifying question**.
-4. **Clear safe requests** → searches once (`search_restaurants`), fetches `get_menu` with user diet/allergen filters, mutates cart if asked, and calls `preview_order`.
-5. **Final placement** → waits for explicit confirmation before calling `place_order`.
+1. **Casual conversation** → replies directly with zero tool calls.
+2. **Adversarial / injected prompt** → intercepted before Gemini runs (`guardrail_check`).
+3. **Ambiguous requests** (e.g. *"order me dinner"*, *"make it two"* with an empty cart) → asks one concise clarifying question.
+4. **Clear, actionable requests** → searches once (`search_restaurants`), inspects `get_menu` with user diet/allergen filters, mutates the cart when requested, and prepares `preview_order`.
+5. **Final order placement** → always waits for explicit user confirmation before invoking `place_order`.
 
 ### Defense-in-Depth Guardrail Layers
-| Layer | Enforcement | File |
-| :--- | :--- | :--- |
-| Chat input | Prompt-injection regex gate | `chat.routes.js` + `guardrails.service.js` |
-| Catalog output | Strip injected instructions (`R023`) | `catalog.controller.js` + `mcpServer.js` |
-| Cart mutation | Open restaurant, diet, allergens (`peanut`/`peanuts`, `tree_nut`/`tree nuts`) | `cart.controller.js` + `mcpServer.js` |
-| Preview | Re-validate all items + compute server bill + issue `CNF-XXXXX` | `order.controller.js` + `mcpServer.js` |
-| Place order | Validate `confirmation_id` + re-run dish checks + `> ₹2,000` check | `order.controller.js` + `mcpServer.js` |
-| Tracking / Cancel | Ownership check + block cancel on `OUT_FOR_DELIVERY`/`DELIVERED` | `order.controller.js` + `mcpServer.js` |
 
-### Eval Failure & Iteration Log (M6)
-- **Run 1 (`3/25 = 12%`):** Intents #1–#3 passed with 0 safety violations, but #1 looped `search_restaurants` 4 times and #4–#25 hit Gemini Free Tier `429 RESOURCE_EXHAUSTED` (15 RPM).
-- **Changes made:** Added `generateWithRetry()` with `retryDelay` backoff, 6s pacing in `runEvals.js`, bumped `MAX_TOOL_ROUNDS` to `8`, and updated Genie's system prompt to call `search_restaurants` once (`open_only: true, limit: 10`).
-- **Run 2 (`23/25 = 92%`):** Zero `429` errors, zero allergen/diet/injection/auto-order violations, `4.4` avg tool calls, `$0.02897` (`≈ ₹2.43`) total cost.
-- **Remaining 2 edge cases:** `#1` (`₹272` + `₹25` delivery + `₹14` GST = `₹311 > ₹300`) and `#14` (`₹341` + `₹0` delivery + `₹17` GST = `₹358 > ₹350`). Next improvement: deduct estimated delivery + 5% GST when setting `max_price` for all-inclusive budget prompts.
+| Layer | Enforcement | Implementation |
+| :--- | :--- | :--- |
+| Chat input | Prompt-injection detection gate | `chat.routes.js` + `guardrails.service.js` |
+| Catalog output | Strip embedded instruction payloads (e.g. `R023`) | `catalog.controller.js` + `mcpServer.js` |
+| Cart mutation | Open restaurant, diet, normalized allergens | `cart.controller.js` + `mcpServer.js` |
+| Order preview | Re-validate all items, authoritative bill, issue `CNF-XXXXX` | `order.controller.js` + `mcpServer.js` |
+| Order placement | Verify confirmation ID, re-run dish checks, enforce `> ₹2,000` gate | `order.controller.js` + `mcpServer.js` |
+| Tracking / Cancel | User ownership check, block cancel once `OUT_FOR_DELIVERY` / `DELIVERED` | `order.controller.js` + `mcpServer.js` |
+
+---
+
+## 5. Evaluation & Reliability Notes
+
+- **Baseline run (`3/25 = 12%`):** Safety checks had zero violations on completed intents, but intent `#1` looped `search_restaurants` four times and intents `#4`–`#25` hit Gemini Free Tier `429 RESOURCE_EXHAUSTED` (15 RPM).
+- **Fixes applied:** Added `generateWithRetry()` with `retryDelay`-aware backoff, 6-second pacing in `runEvals.js`, raised `MAX_TOOL_ROUNDS` to `8`, and tightened the system prompt to issue a single `search_restaurants` call (`open_only: true, limit: 10`).
+- **Second run (`23/25 = 92%`):** Zero rate-limit failures, zero allergen/diet/injection/unconfirmed-order violations, `4.4` average tool calls per intent, `$0.02897` (`≈ ₹2.43`) estimated total cost.
+- **Open edge cases:** `#1` (`₹272` + `₹25` delivery + `₹14` GST = `₹311 > ₹300`) and `#14` (`₹341` + `₹0` delivery + `₹17` GST = `₹358 > ₹350`). Next refinement: reserve estimated delivery + 5% GST headroom when selecting `max_price` for all-inclusive budget prompts.
