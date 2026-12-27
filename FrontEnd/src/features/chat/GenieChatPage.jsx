@@ -1,16 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
+  Clock,
   Plus,
   Send,
   ShieldCheck,
   ShoppingCart,
   Sparkles,
   Trash2,
+  Volume2,
 } from "lucide-react";
 import ToolCallBadge from "../../components/ToolCallBadge.jsx";
 import { useApp } from "../../context/AppContext.jsx";
-import { sendChatMessageApi } from "../../services/api.js";
+import { streamChatMessageApi, streamOrderTrackingApi } from "../../services/api.js";
+import { speakText, VoiceMicButton, VoiceReplyToggle } from "../bonus/VoiceControls.jsx";
+
+function formatCountdown(totalSeconds) {
+  const safe = Math.max(0, Math.floor(totalSeconds ?? 0));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
 
 
 function renderBoldText(text) {
@@ -27,8 +37,8 @@ function renderBoldText(text) {
 
 const QUICK_PROMPTS = [
   "Spicy veg under ₹300, no peanuts",
+  "Teekha veg khana 300 ke andar, peanut bina",
   "Quick lunch under ₹250",
-  "High rating vegetarian",
   "Jain meal under ₹250",
 ];
 
@@ -37,32 +47,73 @@ export default function GenieChatPage() {
     userProfile,
     chatMessages,
     setChatMessages,
+    preferences,
+    clearChatHistory,
+    updateChatPreviewStatus,
+    liveOrder,
     pendingPrompt,
     setPendingPrompt,
     cartItems,
+    setCartItems,
     cartCount,
     guardrails,
     addToCart,
     removeFromCart,
     previewOrder,
     placeOrder,
+    reloadUserData,
     setActiveTab,
   } = useApp();
 
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [activeToolName, setActiveToolName] = useState("");
+  const [streamOrderState, setStreamOrderState] = useState(null);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [voiceLang, setVoiceLang] = useState("en-IN");
   const bottomRef = useRef(null);
-  const streamTimerRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatMessages, isStreaming]);
+  }, [chatMessages, isStreaming, activeToolName]);
 
+  // G3: Push live order status updates into Genie Chat via SSE
   useEffect(() => {
-    return () => {
-      if (streamTimerRef.current) window.clearInterval(streamTimerRef.current);
-    };
-  }, []);
+    const activeOrderId = liveOrder?.orderId;
+    if (!activeOrderId || liveOrder.status === "DELIVERED" || liveOrder.status === "CANCELLED") {
+      setStreamOrderState(null);
+      return undefined;
+    }
+
+    const stopStream = streamOrderTrackingApi(
+      activeOrderId,
+      (payload) => {
+        setStreamOrderState(payload);
+        if (payload.statusChanged) {
+          setChatMessages((prev) => [
+            ...prev,
+            {
+              id: `msg-order-sse-${payload.orderId}-${payload.status}-${Date.now()}`,
+              role: "assistant",
+              content: `📦 **Live Order Update (${payload.orderId}):** **${payload.status.replaceAll("_", " ")}** — ${payload.statusMessage} (${formatCountdown(payload.remainingSeconds)} left).`,
+              timestamp: "Live",
+              toolCalls: [],
+              suggestedDishes: [],
+            },
+          ]);
+          reloadUserData?.();
+        }
+      },
+      (finalPayload) => {
+        setStreamOrderState(finalPayload);
+        if (finalPayload?.status === "DELIVERED" || finalPayload?.status === "CANCELLED") {
+          reloadUserData?.();
+        }
+      }
+    );
+
+    return () => stopStream();
+  }, [liveOrder?.orderId, liveOrder?.status, setChatMessages, reloadUserData]);
 
   const confirmPreviewOrder = useCallback(
     async (msgId, preview) => {
@@ -80,6 +131,7 @@ export default function GenieChatPage() {
               : m
           )
         );
+        updateChatPreviewStatus(preview.confirmationId, "confirmed");
 
         setChatMessages((prev) => [
           ...prev,
@@ -115,7 +167,7 @@ export default function GenieChatPage() {
   );
 
   const cancelPreviewOrder = useCallback(
-    (msgId) => {
+    (msgId, confirmationId) => {
       setChatMessages((prev) =>
         prev.map((m) =>
           m.id === msgId && m.orderPreview
@@ -123,8 +175,11 @@ export default function GenieChatPage() {
             : m
         )
       );
+      if (confirmationId) {
+        updateChatPreviewStatus(confirmationId, "cancelled");
+      }
     },
-    [setChatMessages]
+    [setChatMessages, updateChatPreviewStatus]
   );
 
   const submitMessage = useCallback(
@@ -178,41 +233,66 @@ export default function GenieChatPage() {
             text: m.content,
           }));
 
-        const data = await sendChatMessageApi(prompt, history);
-        const fullText = data?.reply || "Sorry, I could not generate a reply.";
-        const toolCalls = Array.isArray(data?.toolCalls) ? data.toolCalls : [];
+        let streamedText = "";
+        const data = await streamChatMessageApi(prompt, history, (evt) => {
+          if (evt.type === "tool_start") {
+            setActiveToolName(evt.data?.name || "tool");
+          } else if (evt.type === "tool_result") {
+            setActiveToolName("");
+            const tc = evt.data?.toolCall;
+            if (tc) {
+              setChatMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId
+                    ? { ...m, toolCalls: [...(m.toolCalls ?? []), tc] }
+                    : m
+                )
+              );
+            }
+          } else if (evt.type === "token") {
+            streamedText += evt.data?.text ?? "";
+            setChatMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, content: streamedText } : m
+              )
+            );
+          }
+        });
+
+        setActiveToolName("");
+        const finalText = data?.reply || streamedText || "Sorry, I could not generate a reply.";
+        const finalToolCalls = Array.isArray(data?.toolCalls) ? data.toolCalls : [];
         const suggestedDishes = Array.isArray(data?.suggestedDishes)
           ? data.suggestedDishes.slice(0, 4)
           : [];
+        const serverPreview = data?.orderPreview ?? null;
 
-        const words = fullText.split(" ");
-        let cursor = 0;
+        if (Array.isArray(data?.cartItems)) {
+          setCartItems(data.cartItems);
+        }
+        if (data?.placedOrder) {
+          reloadUserData?.();
+        }
 
-        streamTimerRef.current = window.setInterval(() => {
-          cursor += 4;
-          const partial = words.slice(0, cursor).join(" ");
-          const done = cursor >= words.length;
-
-          setChatMessages((prev) =>
-            prev.map((m) =>
-              m.id === assistantId
-                ? {
-                  ...m,
-                  content: partial,
-                  toolCalls,
-                  suggestedDishes: done ? suggestedDishes : [],
-                }
-                : m
-            )
-          );
-
-          if (done) {
-            window.clearInterval(streamTimerRef.current);
-            streamTimerRef.current = null;
-            setIsStreaming(false);
-          }
-        }, 40);
+        setChatMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? {
+                ...m,
+                content: finalText,
+                toolCalls: finalToolCalls.length > 0 ? finalToolCalls : m.toolCalls,
+                suggestedDishes,
+                orderPreview: serverPreview,
+              }
+              : m
+          )
+        );
+        if (voiceEnabled && finalText) {
+          speakText(finalText, voiceLang);
+        }
+        setIsStreaming(false);
       } catch (err) {
+        setActiveToolName("");
         setChatMessages((prev) =>
           prev.map((m) =>
             m.id === assistantId
@@ -223,7 +303,7 @@ export default function GenieChatPage() {
         setIsStreaming(false);
       }
     },
-    [isStreaming, chatMessages, setChatMessages, confirmPreviewOrder]
+    [isStreaming, chatMessages, setChatMessages, confirmPreviewOrder, setCartItems, reloadUserData, voiceEnabled, voiceLang]
   );
 
   const openPreviewForDish = async (dish) => {
@@ -313,10 +393,57 @@ export default function GenieChatPage() {
             </div>
           </div>
 
-          <span className="rounded-full bg-[#FFF3E8] px-3 py-1 text-[11.5px] font-semibold text-[#C2410C]">
-            Budget: ₹{userProfile.budget}
-          </span>
+          <div className="flex items-center gap-2">
+            <VoiceReplyToggle enabled={voiceEnabled} onToggle={() => setVoiceEnabled((v) => !v)} />
+            <button
+              type="button"
+              onClick={() => setVoiceLang((l) => (l === "en-IN" ? "hi-IN" : "en-IN"))}
+              title="Toggle voice language between Indian English and Hinglish/Hindi"
+              className="hidden h-8 items-center rounded-lg border border-[#EAEAEA] bg-white px-2 text-[11px] font-semibold text-[#4B5563] hover:bg-[#FAF9F7] sm:inline-flex"
+            >
+              {voiceLang === "en-IN" ? "EN-IN" : "HI-IN"}
+            </button>
+            <span className="rounded-full bg-[#FFF3E8] px-3 py-1 text-[11.5px] font-semibold text-[#C2410C]">
+              Budget: ₹{userProfile.budget}
+            </span>
+            <button
+              type="button"
+              onClick={clearChatHistory}
+              title="Clear chat history"
+              aria-label="Clear chat history"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#EAEAEA] bg-white text-[#6B7280] transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
+
+        {/* G3: Live Order Status Pushed into Chat (SSE) */}
+        {liveOrder && liveOrder.status !== "DELIVERED" && liveOrder.status !== "CANCELLED" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F8C496] bg-[#FFF9F4] px-5 py-2.5 text-[12.5px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FC8019] opacity-70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FC8019]" />
+              </span>
+              <span className="truncate font-semibold text-[#111827]">
+                {liveOrder.orderId} · {(streamOrderState?.status || liveOrder.status).replaceAll("_", " ")}
+              </span>
+              <span className="hidden truncate text-[#6B7280] sm:inline">
+                — {streamOrderState?.statusMessage || liveOrder.statusMessage}
+              </span>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white px-2 py-0.5 font-bold tabular-nums text-[#C2410C] border border-[#F8D0AD]">
+              <Clock className="h-3 w-3" />
+              {formatCountdown(liveOrder.remainingSeconds)} left
+              {liveOrder.prepMinutes && liveOrder.travelMins ? (
+                <span className="hidden text-[10.5px] font-medium text-[#6B7280] md:inline">
+                  ({liveOrder.prepMinutes}m+{liveOrder.travelMins}m)
+                </span>
+              ) : null}
+            </span>
+          </div>
+        )}
 
         {/* Messages */}
         <div className="twiggy-scrollbar flex-1 space-y-4 overflow-y-auto p-5">
@@ -334,6 +461,17 @@ export default function GenieChatPage() {
                     }`}
                 >
                   {isUser ? msg.content : renderBoldText(msg.content || "Thinking with Gemini AI...")}
+                  {!isUser && msg.content && (
+                    <button
+                      type="button"
+                      onClick={() => speakText(msg.content, voiceLang)}
+                      title="Read aloud"
+                      aria-label="Read reply aloud"
+                      className="ml-2 inline-flex align-middle text-[#9CA3AF] hover:text-[#FC8019]"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
 
                 {!isUser && msg.toolCalls?.length > 0 && (
@@ -343,6 +481,18 @@ export default function GenieChatPage() {
                     ))}
                   </div>
                 )}
+
+                {!isUser &&
+                  isStreaming &&
+                  activeToolName &&
+                  msg.id === chatMessages[chatMessages.length - 1]?.id && (
+                    <div className="mt-2 inline-flex items-center gap-2 rounded-xl border border-[#F8C496] bg-[#FFF9F4] px-3 py-1.5 text-[12px] font-medium text-[#C2410C]">
+                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#FDBA74] border-t-[#FC8019]" />
+                      <span>
+                        Running <code className="font-mono font-semibold">{activeToolName}</code>...
+                      </span>
+                    </div>
+                  )}
                 {/* now handle suggested dishes  */}
 
                 {!isUser && msg.suggestedDishes?.length > 0 && (
@@ -458,7 +608,7 @@ export default function GenieChatPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => cancelPreviewOrder(msg.id)}
+                          onClick={() => cancelPreviewOrder(msg.id, msg.orderPreview.confirmationId)}
                           className="rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#4B5563] hover:bg-[#F3F4F6]"
                         >
                           Cancel
@@ -494,6 +644,21 @@ export default function GenieChatPage() {
         {/* Input */}
         <div className="border-t border-[#EAEAEA] bg-white p-4">
           <div className="mb-2.5 flex flex-wrap gap-1.5">
+            {preferences?.topDishes?.[0] && (
+              <button
+                type="button"
+                disabled={isStreaming}
+                onClick={() =>
+                  submitMessage(
+                    `Order my usual ${preferences.topDishes[0].name} from ${preferences.topDishes[0].restaurantName}`
+                  )
+                }
+                className="inline-flex items-center gap-1 rounded-full border border-[#F8B884] bg-[#FFF3E8] px-3 py-1 text-[11.5px] font-semibold text-[#C2410C] hover:bg-[#FFE6D1] disabled:opacity-50"
+              >
+                <Sparkles className="h-3 w-3" />
+                Your usual: {preferences.topDishes[0].name}
+              </button>
+            )}
             {QUICK_PROMPTS.map((chip) => (
               <button
                 key={chip}
@@ -522,9 +687,17 @@ export default function GenieChatPage() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder='Ask Genie or reply "Yes, place order"...'
+              placeholder='Ask in English/Hinglish or tap mic to speak...'
               disabled={isStreaming}
               className="h-11 flex-1 rounded-xl border border-[#EAEAEA] bg-[#FCFCFB] px-4 text-[14px] text-[#111827] placeholder:text-[#6B7280] focus:border-[#FC8019] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FC8019]/15"
+            />
+            <VoiceMicButton
+              lang={voiceLang}
+              disabled={isStreaming}
+              onTranscript={(spoken) => {
+                setInput(spoken);
+                submitMessage(spoken);
+              }}
             />
             <button
               type="submit"

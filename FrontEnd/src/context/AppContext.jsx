@@ -5,12 +5,15 @@ import {
   addCartItemApi,
   cancelOrderApi,
   clearCartApi,
+  clearChatHistoryApi,
   fetchCart,
+  fetchChatHistoryApi,
   fetchOrders,
   placeOrderApi,
   previewOrderApi,
   removeCartItemApi,
   updateCartItemApi,
+  updateChatPreviewStatusApi,
   updateUserProfileApi,
 } from "../services/api.js";
 
@@ -71,6 +74,14 @@ export function AppProvider({ children }) {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [dataLoading, setDataLoading] = useState(true);
   const [chatMessages, setChatMessages] = useState(initialChatMessages);
+  const [preferences, setPreferences] = useState({
+    totalOrders: 0,
+    avgOrderTotal: 0,
+    topRestaurants: [],
+    topDishes: [],
+    topCuisines: [],
+    summaryText: "No past orders yet.",
+  });
   const [pendingPrompt, setPendingPrompt] = useState("");
   const [notifications, setNotifications] = useState([]);
   const [toast, setToast] = useState(null);
@@ -96,20 +107,41 @@ export function AppProvider({ children }) {
     }, 3000);
   }, []);
 
-  // Load real cart & orders from MongoDB when logged in (starts empty if user added nothing)
+  // Load real cart, orders, persistent chat history & G2 preference memory from MongoDB
   const loadUserData = useCallback(async () => {
     if (!authUser) {
       setCartItems([]);
       setRecentOrders([]);
+      setChatMessages(initialChatMessages);
+      setPreferences({
+        totalOrders: 0,
+        avgOrderTotal: 0,
+        topRestaurants: [],
+        topDishes: [],
+        topCuisines: [],
+        summaryText: "No past orders yet.",
+      });
       setDataLoading(false);
       return;
     }
 
     setDataLoading(true);
     try {
-      const [cartData, orderData] = await Promise.all([fetchCart(), fetchOrders()]);
+      const [cartData, orderData, chatData] = await Promise.all([
+        fetchCart(),
+        fetchOrders(),
+        fetchChatHistoryApi(),
+      ]);
       setCartItems(Array.isArray(cartData?.items) ? cartData.items : []);
       setRecentOrders(Array.isArray(orderData?.orders) ? orderData.orders : []);
+      if (Array.isArray(chatData?.messages) && chatData.messages.length > 0) {
+        setChatMessages(chatData.messages);
+      } else {
+        setChatMessages(initialChatMessages);
+      }
+      if (chatData?.preferences) {
+        setPreferences(chatData.preferences);
+      }
     } catch (err) {
       console.error("Failed to load user data:", err);
       setCartItems([]);
@@ -127,7 +159,7 @@ export function AppProvider({ children }) {
   useEffect(() => {
     const hasActive = recentOrdersRaw.some((o) => {
       if (o.status === "DELIVERED" || o.status === "CANCELLED") return false;
-      const totalMs = Math.max(60, (Number(o.etaMins) || 5) * 60) * 1000;
+      const totalMs = Math.max(60, (Number(o.etaMins) || 25) * 60) * 1000;
       const createdMs = new Date(o.createdAt ?? Date.now()).getTime();
       return Date.now() - createdMs < totalMs + 2000;
     });
@@ -137,7 +169,7 @@ export function AppProvider({ children }) {
     return () => window.clearInterval(timer);
   }, [recentOrdersRaw]);
 
-  // Compute live status, countdown seconds, and progress % from createdAt
+  // Compute live status, countdown seconds, and progress % from createdAt & exact dataset ETA
   const recentOrders = useMemo(() => {
     return recentOrdersRaw.map((order) => {
       if (order.status === "CANCELLED") {
@@ -154,7 +186,7 @@ export function AppProvider({ children }) {
         return { ...order, remainingSeconds: 0, progressPct: 100, nextStageInSeconds: 0, nextStageLabel: null };
       }
 
-      const totalSec = Math.max(60, (Number(order.etaMins) || 5) * 60);
+      const totalSec = Math.max(60, (Number(order.etaMins) || 25) * 60);
       const createdMs = new Date(order.createdAt ?? nowMs).getTime();
       const elapsedSec = Math.max(0, (nowMs - createdMs) / 1000);
       const ratio = Math.min(1, elapsedSec / totalSec);
@@ -213,7 +245,7 @@ export function AppProvider({ children }) {
     // Keep just-delivered order visible for 60s so user sees the 5/5 DELIVERED state
     const latest = recentOrders[0];
     if (latest?.status === "DELIVERED" && latest?.createdAt) {
-      const totalMs = Math.max(60, (Number(latest.etaMins) || 5) * 60) * 1000;
+      const totalMs = Math.max(60, (Number(latest.etaMins) || 25) * 60) * 1000;
       const doneMs = new Date(latest.createdAt).getTime() + totalMs;
       if (nowMs - doneMs < 60_000) return latest;
     }
@@ -384,6 +416,25 @@ export function AppProvider({ children }) {
     [showToast]
   );
 
+  const clearChatHistory = useCallback(async () => {
+    try {
+      await clearChatHistoryApi();
+      setChatMessages(initialChatMessages);
+      showToast("Chat history cleared", "info");
+    } catch (err) {
+      showToast(err.message || "Could not clear chat", "error");
+    }
+  }, [showToast]);
+
+  const updateChatPreviewStatus = useCallback(async (confirmationId, status) => {
+    if (!confirmationId) return;
+    try {
+      await updateChatPreviewStatusApi(confirmationId, status);
+    } catch {
+      // non-fatal background sync
+    }
+  }, []);
+
   const sendPromptToGenie = useCallback((prompt) => {
     const trimmed = prompt.trim();
     if (!trimmed) return;
@@ -413,6 +464,7 @@ export function AppProvider({ children }) {
     activeTab,
     setActiveTab,
     cartItems,
+    setCartItems,
     cartCount,
     dataLoading,
     addToCart,
@@ -428,6 +480,9 @@ export function AppProvider({ children }) {
     cancelOrder,
     chatMessages,
     setChatMessages,
+    preferences,
+    clearChatHistory,
+    updateChatPreviewStatus,
     pendingPrompt,
     setPendingPrompt,
     sendPromptToGenie,

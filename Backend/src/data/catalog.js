@@ -102,7 +102,8 @@ export function haversineKm(lat1, lng1, lat2, lng2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-export function estimateEtaMins(prepMinutes = 15, restaurant = null) {
+export function getEtaBreakdown(prepMinutes = 15, restaurant = null) {
+  const safePrep = Math.max(1, Number(prepMinutes) || 15);
   let travelMins = 12;
 
   if (restaurant?.lat != null && restaurant?.lng != null) {
@@ -114,5 +115,13 @@ export function estimateEtaMins(prepMinutes = 15, restaurant = null) {
     }
   }
 
-  return Math.max(15, Number(prepMinutes) + travelMins);
+  return {
+    prepMinutes: safePrep,
+    travelMins,
+    etaMins: safePrep + travelMins,
+  };
+}
+
+export function estimateEtaMins(prepMinutes = 15, restaurant = null) {
+  return getEtaBreakdown(prepMinutes, restaurant).etaMins;
 }

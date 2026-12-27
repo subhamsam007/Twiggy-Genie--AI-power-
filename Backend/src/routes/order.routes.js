@@ -4,6 +4,7 @@ import {
   listOrders,
   placeOrder,
   previewOrder,
+  streamOrderTracking,
   trackOrder,
 } from "../controllers/order.controller.js";
 import { authUser } from "../middlewares/auth.middleware.js";
@@ -15,6 +16,7 @@ router.use(authUser);
 router.get("/", listOrders);
 router.post("/preview", previewOrder);
 router.post("/", placeOrder);
+router.get("/:id/stream", streamOrderTracking);
 router.get("/:id", trackOrder);
 router.post("/:id/cancel", cancelOrder);
 

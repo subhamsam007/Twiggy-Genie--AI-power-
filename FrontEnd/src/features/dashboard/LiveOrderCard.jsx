@@ -32,7 +32,7 @@ export default function LiveOrderCard() {
           Live Order Tracking
         </h2>
         <p className="mt-1.5 text-[13.5px] text-[#6B7280]">
-          No active orders right now. Orders you place will track live with a 5-minute countdown.
+          No active orders right now. Orders you place will track live with exact prep + delivery ETA.
         </p>
         <button
           type="button"
@@ -84,6 +84,11 @@ export default function LiveOrderCard() {
             </div>
             <p className="mt-1 text-[13px] font-medium text-[#6B7280]">
               {orderCode} - {liveOrder.restaurantName}
+              {liveOrder.prepMinutes && liveOrder.travelMins ? (
+                <span className="ml-1.5 text-[11.5px] text-[#9CA3AF]">
+                  ({liveOrder.etaMins}m = {liveOrder.prepMinutes}m prep + {liveOrder.travelMins}m travel)
+                </span>
+              ) : null}
             </p>
           </div>
 

@@ -13,6 +13,7 @@ import {
 } from "../../../data/mockData.js";
 import MyCartPage from "../../cart/MyCartPage.jsx";
 import GenieChatPage from "../../chat/GenieChatPage.jsx";
+import GroupOrderPage from "../../bonus/GroupOrderPage.jsx";
 import DashboardPage from "../../dashboard/DashboardPage.jsx";
 import ExploreMenusPage from "../../menus/ExploreMenusPage.jsx";
 
@@ -267,6 +268,7 @@ function DashboardShell() {
             {activeTab === "menus" && <ExploreMenusPage />}
             {activeTab === "chat" && <GenieChatPage />}
             {activeTab === "cart" && <MyCartPage />}
+            {activeTab === "group" && <GroupOrderPage />}
             {activeTab === "orders" && <OrdersView />}
             {activeTab === "settings" && <SettingsView />}
           </main>

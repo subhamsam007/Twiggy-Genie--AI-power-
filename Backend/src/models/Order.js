@@ -48,6 +48,8 @@ const orderSchema = new mongoose.Schema(
       default: "PLACED",
     },
     etaMins: { type: Number, required: true },
+    prepMinutes: { type: Number, default: 15 },
+    travelMins: { type: Number, default: 12 },
     statusMessage: { type: String, required: true },
     deliveryAddress: { type: String, default: "" },
   },

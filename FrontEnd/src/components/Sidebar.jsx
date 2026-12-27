@@ -7,6 +7,7 @@ import {
   Settings,
   ShoppingCart,
   Sparkles,
+  Users,
   X,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { id: "menus", label: "Explore Menus", icon: Compass },
   { id: "chat", label: "Genie Chat", icon: MessageCircle },
   { id: "cart", label: "My Cart", icon: ShoppingCart, badgeKey: "cartCount" },
+  { id: "group", label: "Group Orders", icon: Users },
   { id: "orders", label: "Orders", icon: ClipboardList },
   { id: "settings", label: "Settings", icon: Settings },
 ];

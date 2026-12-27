@@ -1,3 +1,4 @@
+import ContextSuggestionBanner from "../bonus/ContextSuggestionBanner.jsx";
 import AskGenieBar from "./AskGenieBar.jsx";
 import CartSummaryCard from "./CartSummaryCard.jsx";
 import DietProfileCard from "./DietProfileCard.jsx";
@@ -8,6 +9,9 @@ import RecentOrdersCard from "./RecentOrdersCard.jsx";
 export default function DashboardPage() {
   return (
     <div className="space-y-5">
+      {/* Bonus: Live Weather & Time-of-Day Context Suggestion */}
+      <ContextSuggestionBanner />
+
       {/* Top Bento Section: Left DietProfileCard + Right (AskGenieBar + LiveOrder/Guardrails) */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[310px_minmax(0,1fr)]">
         <DietProfileCard />

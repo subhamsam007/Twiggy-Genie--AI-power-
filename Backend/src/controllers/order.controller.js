@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { dishById, restaurantById } from "../data/catalog.js";
+import { dishById, getEtaBreakdown, restaurantById } from "../data/catalog.js";
 import { Cart } from "../models/Cart.js";
 import { Order } from "../models/Order.js";
 import { OrderConfirmation } from "../models/OrderConfirmation.js";
@@ -11,12 +11,15 @@ import {
   validateOrderItemsForUser,
 } from "../services/guardrails.service.js";
 
-// 5-minute (300s) live demo delivery schedule driven by order.createdAt
-const DEMO_ORDER_DURATION_MINS = 5;
+function computeOrderEta(items) {
+  const maxPrep = Math.max(1, ...items.map((i) => Number(i.prepMinutes) || 15));
+  const firstRest = items[0] ? restaurantById.get(items[0].restaurantId) : null;
+  return getEtaBreakdown(maxPrep, firstRest);
+}
 
 function getOrderStage(order, nowMs = Date.now()) {
   const createdMs = new Date(order.createdAt).getTime();
-  const totalSec = Math.max(60, (Number(order.etaMins) || DEMO_ORDER_DURATION_MINS) * 60);
+  const totalSec = Math.max(60, (Number(order.etaMins) || 25) * 60);
   const elapsedSec = Math.max(0, (nowMs - createdMs) / 1000);
   const ratio = Math.min(1, elapsedSec / totalSec);
   const remainingSec = Math.max(0, Math.ceil(totalSec - elapsedSec));
@@ -189,6 +192,7 @@ export async function previewOrder(req, res, next) {
     }));
 
     const { subtotal, deliveryFee, gst, total } = buildBill(items);
+    const { prepMinutes, travelMins, etaMins } = computeOrderEta(items);
     const requiresHighValueConfirm = total > HIGH_VALUE_THRESHOLD_INR;
     const confirmationId = `CNF-${crypto.randomInt(10000, 99999)}`;
     const expiresAt = new Date(Date.now() + CONFIRMATION_TTL_MS);
@@ -216,7 +220,9 @@ export async function previewOrder(req, res, next) {
       deliveryFee,
       gst,
       total,
-      etaMins: DEMO_ORDER_DURATION_MINS,
+      etaMins,
+      prepMinutes,
+      travelMins,
       requiresHighValueConfirm,
       guardrails: {
         dietVerified: true,
@@ -309,6 +315,7 @@ export async function placeOrder(req, res, next) {
 
     const firstItem = confirmation.items[0];
     const orderId = trimmedId.replace(/^CNF-/, "ORD-");
+    const { prepMinutes, travelMins, etaMins } = computeOrderEta(confirmation.items);
 
     const order = await Order.create({
       orderId,
@@ -325,7 +332,9 @@ export async function placeOrder(req, res, next) {
       gst: confirmation.gst,
       total: confirmation.total,
       status: "PLACED",
-      etaMins: DEMO_ORDER_DURATION_MINS,
+      etaMins,
+      prepMinutes,
+      travelMins,
       statusMessage: `Order sent to ${firstItem.restaurantName}`,
       deliveryAddress: user?.address ?? "",
     });
@@ -405,4 +414,101 @@ export async function cancelOrder(req, res, next) {
   } catch (err) {
     return next(err);
   }
+}
+
+/**
+ * G3: GET /api/orders/:id/stream
+ * Server-Sent Events stream pushing live order status & exact dataset ETA countdown.
+ */
+export async function streamOrderTracking(req, res) {
+  const orderId = req.params.id?.trim();
+  const initialOrder = await Order.findOne({ orderId, userId: req.user.sub }).lean();
+
+  if (!initialOrder) {
+    return res.status(404).json({ error: `Order not found: ${orderId}` });
+  }
+
+  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders?.();
+
+  let closed = false;
+  let lastStatus = null;
+
+  const sendEvent = (event, data) => {
+    if (closed || res.writableEnded) return;
+    res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  };
+
+  const pushLatest = async () => {
+    if (closed || res.writableEnded) return true;
+    const order = await Order.findOne({ orderId, userId: req.user.sub }).lean();
+    if (!order) {
+      sendEvent("done", { status: "NOT_FOUND" });
+      return true;
+    }
+
+    const stage =
+      order.status === "CANCELLED"
+        ? { status: "CANCELLED", statusMessage: order.statusMessage || "Order cancelled", remainingSeconds: 0 }
+        : getOrderStage(order);
+
+    if (
+      order.status !== "DELIVERED" &&
+      order.status !== "CANCELLED" &&
+      (stage.status !== order.status || stage.statusMessage !== order.statusMessage)
+    ) {
+      await Order.updateOne(
+        { _id: order._id },
+        { $set: { status: stage.status, statusMessage: stage.statusMessage } }
+      );
+    }
+
+    const payload = {
+      orderId: order.orderId,
+      restaurantName: order.restaurantName,
+      itemSummary: order.itemSummary,
+      status: stage.status,
+      statusMessage: stage.statusMessage,
+      etaMins: order.etaMins,
+      prepMinutes: order.prepMinutes ?? null,
+      travelMins: order.travelMins ?? null,
+      remainingSeconds: stage.remainingSeconds,
+      statusChanged: lastStatus !== null && lastStatus !== stage.status,
+    };
+    lastStatus = stage.status;
+
+    sendEvent("order_update", payload);
+
+    if (stage.status === "DELIVERED" || stage.status === "CANCELLED") {
+      sendEvent("done", payload);
+      return true;
+    }
+    return false;
+  };
+
+  const finished = await pushLatest();
+  if (finished) {
+    return res.end();
+  }
+
+  const interval = setInterval(async () => {
+    try {
+      const done = await pushLatest();
+      if (done) {
+        clearInterval(interval);
+        if (!res.writableEnded) res.end();
+      }
+    } catch {
+      clearInterval(interval);
+      if (!res.writableEnded) res.end();
+    }
+  }, 5000);
+
+  req.on("close", () => {
+    closed = true;
+    clearInterval(interval);
+  });
 }

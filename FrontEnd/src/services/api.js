@@ -126,3 +126,194 @@ export function sendChatMessageApi(message, history = []) {
     body: JSON.stringify({ message, history }),
   });
 }
+
+/**
+ * G1: Real SSE streaming client for POST /api/chat/stream.
+ * Fires onEvent({ type: "status" | "tool_start" | "tool_result" | "token" | "done" | "error", data }).
+ */
+export async function streamChatMessageApi(message, history = [], onEvent = () => {}) {
+  const response = await fetch(`${API_BASE_URL}/api/chat/stream`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "text/event-stream",
+    },
+    body: JSON.stringify({ message, history }),
+  });
+
+  if (!response.ok || !response.body) {
+    let errText = "Streaming request failed.";
+    try {
+      const json = await response.json();
+      if (json?.error) errText = json.error;
+    } catch {
+      // ignore non-JSON body
+    }
+    throw new Error(errText);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  let donePayload = null;
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const frames = buffer.split("\n\n");
+    buffer = frames.pop() ?? "";
+
+    for (const frame of frames) {
+      const lines = frame.split("\n");
+      let eventType = "message";
+      const dataLines = [];
+
+      for (const line of lines) {
+        if (line.startsWith("event:")) {
+          eventType = line.slice(6).trim();
+        } else if (line.startsWith("data:")) {
+          dataLines.push(line.slice(5).trim());
+        }
+      }
+
+      if (dataLines.length === 0) continue;
+      let parsed = null;
+      try {
+        parsed = JSON.parse(dataLines.join("\n"));
+      } catch {
+        parsed = { raw: dataLines.join("\n") };
+      }
+
+      if (eventType === "error") {
+        throw new Error(parsed?.error || "Streaming error");
+      }
+      if (eventType === "done") {
+        donePayload = parsed;
+      }
+
+      onEvent({ type: eventType, data: parsed });
+    }
+  }
+
+  return donePayload;
+}
+
+export function fetchChatHistoryApi() {
+  return apiRequest("/api/chat/history");
+}
+
+export function clearChatHistoryApi() {
+  return apiRequest("/api/chat/history", { method: "DELETE" });
+}
+
+export function updateChatPreviewStatusApi(confirmationId, status) {
+  return apiRequest(`/api/chat/preview/${encodeURIComponent(confirmationId)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+}
+
+/**
+ * G3: Real SSE stream pushing live order status updates into Genie Chat.
+ */
+export function streamOrderTrackingApi(orderId, onUpdate, onDone) {
+  const controller = new AbortController();
+
+  (async () => {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/orders/${encodeURIComponent(orderId)}/stream`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: { Accept: "text/event-stream" },
+          signal: controller.signal,
+        }
+      );
+
+      if (!response.ok || !response.body) return;
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const frames = buffer.split("\n\n");
+        buffer = frames.pop() ?? "";
+
+        for (const frame of frames) {
+          const lines = frame.split("\n");
+          let eventType = "message";
+          const dataLines = [];
+
+          for (const line of lines) {
+            if (line.startsWith("event:")) eventType = line.slice(6).trim();
+            else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
+          }
+          if (dataLines.length === 0) continue;
+
+          try {
+            const parsed = JSON.parse(dataLines.join("\n"));
+            if (eventType === "order_update") onUpdate?.(parsed);
+            if (eventType === "done") onDone?.(parsed);
+          } catch {
+            // ignore malformed SSE chunk
+          }
+        }
+      }
+    } catch (err) {
+      if (err?.name !== "AbortError") {
+        console.error("Order stream error:", err);
+      }
+    }
+  })();
+
+  return () => controller.abort();
+}
+
+// Bonus features: Time-of-day + weather context & shareable group orders
+export function fetchContextSuggestionApi(city) {
+  return apiRequest(`/api/context${toQueryString({ city })}`);
+}
+
+export function fetchGroupOrdersApi() {
+  return apiRequest("/api/group-orders");
+}
+
+export function createGroupOrderApi({ restaurantId, title }) {
+  return apiRequest("/api/group-orders", {
+    method: "POST",
+    body: JSON.stringify({ restaurantId, title }),
+  });
+}
+
+export function fetchGroupOrderApi(code) {
+  return apiRequest(`/api/group-orders/${encodeURIComponent(code)}`);
+}
+
+export function addGroupOrderItemApi(code, { memberName, dishId, quantity = 1 }) {
+  return apiRequest(`/api/group-orders/${encodeURIComponent(code)}/items`, {
+    method: "POST",
+    body: JSON.stringify({ memberName, dishId, quantity }),
+  });
+}
+
+export function removeGroupOrderItemApi(code, itemId) {
+  return apiRequest(
+    `/api/group-orders/${encodeURIComponent(code)}/items/${encodeURIComponent(itemId)}`,
+    { method: "DELETE" }
+  );
+}
+
+export function syncGroupOrderToCartApi(code) {
+  return apiRequest(`/api/group-orders/${encodeURIComponent(code)}/sync-to-cart`, {
+    method: "POST",
+    body: JSON.stringify({ skipFlagged: true }),
+  });
+}
