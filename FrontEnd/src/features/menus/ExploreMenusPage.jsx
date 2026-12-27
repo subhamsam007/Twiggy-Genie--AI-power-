@@ -126,7 +126,7 @@ export default function ExploreMenusPage() {
 
   const getCartQty = (dishId) => cartItems.find((i) => i.dishId === dishId)?.quantity ?? 0;
 
-  const renderDishCard = (dish, restaurantIsOpen) => {
+  const renderDishCard = (dish, restaurantIsOpen, idx = 0) => {
     const qty = getCartQty(dish.id);
     const dietKey = dish.jain_friendly ? "jain" : dish.veg_type;
     const dietInfo = DIET_META[dietKey] ?? DIET_META.veg;
@@ -134,14 +134,16 @@ export default function ExploreMenusPage() {
     const conflictingAllergens = dishAllergens.filter((a) =>
       blockedAllergens.includes(normalizeAllergen(a))
     );
+    const delayMs = Math.min(idx, 10) * 38;
 
     return (
       <article
         key={dish.id}
-        className={`flex flex-col justify-between rounded-2xl border p-4 transition-all ${
+        style={{ animationDelay: `${delayMs}ms` }}
+        className={`twiggy-menu-item group flex flex-col justify-between rounded-2xl border p-4 ${
           conflictingAllergens.length > 0
-            ? "border-[#ECCFA9] bg-[#FBF0E0]/35"
-            : "border-[#E8E1D7] bg-[#FAF7F2] hover:border-[#D7CEC1]"
+            ? "twiggy-menu-item--alert border-[#ECCFA9] bg-[#FBF0E0]/45"
+            : "border-[#E8E1D7] bg-[#FAF7F2] hover:bg-[#FDFBF8]"
         }`}
       >
         <div className="flex items-start justify-between gap-3">
@@ -241,9 +243,9 @@ export default function ExploreMenusPage() {
             <button
               type="button"
               onClick={() => addToCart(dish, 1)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#EA6E20] bg-[#FDFBF8] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#EA6E20] transition-colors hover:bg-[#EA6E20] hover:text-white"
+              className="group/btn inline-flex items-center gap-1 rounded-lg border border-[#EA6E20] bg-[#FDFBF8] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#EA6E20] transition-all hover:-translate-y-0.5 hover:bg-[#EA6E20] hover:text-white hover:shadow-sm"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:rotate-90" />
               Add to Cart
             </button>
           )}
@@ -357,7 +359,7 @@ export default function ExploreMenusPage() {
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {dishResults.map((dish) => renderDishCard(dish, dish.is_open))}
+              {dishResults.map((dish, idx) => renderDishCard(dish, dish.is_open, idx))}
             </div>
           )}
         </section>
@@ -368,13 +370,17 @@ export default function ExploreMenusPage() {
             {totalRestaurants} restaurants in {selectedCity}
           </p>
 
-          {restaurants.map((rest) => {
+          {restaurants.map((rest, idx) => {
             const menuDishes = expandedMenus[rest.id];
             const isExpanded = Array.isArray(menuDishes);
             const isLoadingMenu = loadingMenuId === rest.id;
 
             return (
-              <section key={rest.id} className="twiggy-card p-5">
+              <section
+                key={rest.id}
+                style={{ animationDelay: `${Math.min(idx, 8) * 45}ms` }}
+                className="twiggy-card twiggy-rest-card p-5"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5">
                     <DishThumbnail type={cuisineToThumb(rest.cuisine)} size="md" />
@@ -429,8 +435,10 @@ export default function ExploreMenusPage() {
                 </div>
 
                 {isExpanded && (
-                  <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[#ECE6DC] pt-4 md:grid-cols-2">
-                    {menuDishes.map((dish) => renderDishCard(dish, rest.is_open))}
+                  <div className="twiggy-menu-expand mt-4 grid grid-cols-1 gap-4 border-t border-[#ECE6DC] pt-4 md:grid-cols-2">
+                    {menuDishes.map((dish, dishIdx) =>
+                      renderDishCard(dish, rest.is_open, dishIdx)
+                    )}
                   </div>
                 )}
               </section>

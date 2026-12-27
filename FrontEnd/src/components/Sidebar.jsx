@@ -96,10 +96,10 @@ export default function Sidebar({ mobileOpen, onClose }) {
                 type="button"
                 onClick={() => selectTab(id)}
                 aria-current={isActive ? "page" : undefined}
-                className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition-all ${
+                className={`twiggy-nav-item group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[14px] font-medium ${
                   isActive
                     ? "twiggy-nav-active font-semibold"
-                    : "text-[#59483C] hover:translate-x-0.5 hover:bg-[#F0EBE3] hover:text-[#221912]"
+                    : "text-[#59483C] hover:bg-[#F0EBE3] hover:text-[#221912]"
                 }`}
               >
                 <span className="flex items-center gap-3">

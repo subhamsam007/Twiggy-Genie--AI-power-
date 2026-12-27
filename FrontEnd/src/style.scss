@@ -206,6 +206,71 @@
     0 14px 26px -12px rgba(68, 46, 26, 0.14);
 }
 
+/* Menu / dish item entrance & tactile hover motion */
+.twiggy-menu-item {
+  animation: twiggy-rise 0.38s var(--ease-spring) both;
+  transition:
+    transform 0.24s var(--ease-spring),
+    box-shadow 0.24s var(--ease-spring),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 2px 6px -2px rgba(68, 46, 26, 0.05);
+}
+
+.twiggy-menu-item:hover {
+  transform: translateY(-3px);
+  border-color: #e4b48c !important;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 6px 14px -4px rgba(190, 92, 26, 0.12),
+    0 16px 28px -14px rgba(68, 46, 26, 0.16);
+}
+
+.twiggy-menu-item--alert:hover {
+  border-color: #d9a066 !important;
+}
+
+/* Zoom nested dish thumbnail when hovering anywhere on the menu/restaurant card */
+.twiggy-menu-item:hover .twiggy-thumb img,
+.twiggy-rest-card:hover .twiggy-thumb img {
+  transform: scale(1.1);
+}
+
+.twiggy-rest-card {
+  animation: twiggy-rise 0.4s var(--ease-spring) both;
+}
+
+.twiggy-rest-card:hover {
+  transform: translateY(-2.5px);
+}
+
+.twiggy-menu-expand {
+  animation: twiggy-fade-in 0.32s var(--ease-spring) both;
+}
+
+/* Smooth spring hover on sidebar navigation items */
+.twiggy-nav-item {
+  transition:
+    transform 0.22s var(--ease-spring),
+    background-color 0.2s ease,
+    color 0.18s ease,
+    box-shadow 0.22s var(--ease-spring);
+}
+
+.twiggy-nav-item:hover {
+  transform: translateX(3px);
+}
+
+.twiggy-nav-item svg {
+  transition: transform 0.24s var(--ease-spring), color 0.18s ease;
+}
+
+.twiggy-nav-item:hover svg {
+  transform: scale(1.12) rotate(-3deg);
+}
+
 /* Light soft-cream sidebar */
 .twiggy-sidebar {
   background: linear-gradient(180deg, #fbf9f5 0%, #f4efe8 100%);
