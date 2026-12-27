@@ -28,7 +28,7 @@ Set up delivery address, diet preference (`Veg`, `Jain`, `Eggetarian`, `Non-Veg`
 ### Dashboard
 Bento grid showing live weather/time-of-day meal suggestions, diet & safety profile, active guardrails, real-time order tracking with exact prep + travel ETA countdown, recent orders, and cart summary.
 
-![Twiggy Genie AI Dashboard](docs/screenshots/dashboard.jpg)
+![Twiggy Genie AI Dashboard]([docs/screenshots/dashboard.jpg](https://github.com/subhamsam007/Twiggy-Genie--AI-power-/blob/main/Screenshot%202026-12-27%20183340.png?raw=true))
 
 ### Genie Chat & Live MCP Tool Traces
 Streaming AI assistant connected to the shared `/mcp` tools — shows live order updates, collapsible MCP tool-call badges with latencies, inline dish cards with one-click order/add actions, Hinglish prompts, voice controls (`en-IN`), and a live cart panel.
