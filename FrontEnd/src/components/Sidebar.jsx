@@ -6,7 +6,6 @@ import {
   MessageCircle,
   Settings,
   ShoppingCart,
-  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -63,9 +62,11 @@ export default function Sidebar({ mobileOpen, onClose }) {
             onClick={() => selectTab("dashboard")}
             className="flex items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FC8019] rounded-xl"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FC8019] to-[#FF9B42] text-white shadow-[0_6px_16px_rgba(252,128,25,0.32)]">
-              <Sparkles className="h-[18px] w-[18px]" strokeWidth={2.2} />
-            </span>
+            <img
+              src="/favicon.svg"
+              alt="Twiggy Genie AI"
+              className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
+            />
             <span className="text-[15.5px] font-bold tracking-tight text-[#111827] whitespace-nowrap">
               Twiggy Genie <span className="text-[#FC8019]">AI</span>
             </span>

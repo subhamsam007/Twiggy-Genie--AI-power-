@@ -382,9 +382,11 @@ export default function GenieChatPage() {
       <section className="twiggy-card flex h-[calc(100vh-150px)] min-h-[540px] flex-col overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#EAEAEA] px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FC8019] to-[#FF9B42] text-white shadow-sm">
-              <Sparkles className="h-[18px] w-[18px]" />
-            </span>
+            <img
+              src="/favicon.svg"
+              alt="Twiggy Genie AI"
+              className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
+            />
             <div>
               <h2 className="text-[15.5px] font-bold text-[#111827]">Twiggy Genie AI</h2>
               <p className="text-[12px] font-medium text-[#16A34A]">
